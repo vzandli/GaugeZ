@@ -72,6 +72,11 @@ actor OllamaUsageProvider: UsageProviding {
 /// exposes only a rolling activity period, never the billing cycle, so no window carries a reset:
 /// showing one would be a guess. The per-model `models` rows are bare request counts with no
 /// limit, which a percent ring cannot express, so they are left out.
+///
+/// The newer cloud answer drops `limits` altogether and returns request totals instead:
+/// `{"range":"7d","totals":{"request_count":6912},"buckets":[…]}`. A count with no allowance
+/// beside it is not a share of anything, so it is recognized and reported as such rather than
+/// drawn as a ring or mistaken for a broken response.
 enum OllamaUsageParser {
     static let endpoint = URL(string: "https://ollama.com/api/usage")!
 
@@ -90,9 +95,13 @@ enum OllamaUsageParser {
     }
 
     static func windows(from data: Data) throws -> [UsageWindow] {
-        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let limits = root["limits"] as? [String: Any]
-        else { throw OllamaProviderError.malformed }
+        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            throw OllamaProviderError.malformed
+        }
+        let reportsTotals = root["totals"] is [String: Any] || root["buckets"] is [[String: Any]]
+        guard let limits = root["limits"] as? [String: Any] else {
+            throw reportsTotals ? OllamaProviderError.totalsOnly : OllamaProviderError.malformed
+        }
 
         var windows: [UsageWindow] = []
         for descriptor in descriptors {
@@ -110,7 +119,9 @@ enum OllamaUsageParser {
                 durationMinutes: descriptor.minutes
             ))
         }
-        guard !windows.isEmpty else { throw OllamaProviderError.noLimits }
+        guard !windows.isEmpty else {
+            throw reportsTotals ? OllamaProviderError.totalsOnly : OllamaProviderError.noLimits
+        }
         return windows
     }
 }
@@ -123,6 +134,7 @@ enum OllamaProviderError: LocalizedError, ProviderHealthDescribing {
     case unexpectedStatus(Int)
     case malformed
     case noLimits
+    case totalsOnly
 
     var errorDescription: String? {
         switch self {
@@ -133,6 +145,7 @@ enum OllamaProviderError: LocalizedError, ProviderHealthDescribing {
         case .unexpectedStatus(let status): String(localized: "Ollama returned an unexpected response (\(status)).", bundle: .language)
         case .malformed: String(localized: "Ollama returned an unsupported usage response.", bundle: .language)
         case .noLimits: String(localized: "Ollama reported no usage limits on this key.", bundle: .language)
+        case .totalsOnly: String(localized: "Ollama reports usage totals but no plan limit, so there is no percentage to show.", bundle: .language)
         }
     }
 
@@ -141,7 +154,7 @@ enum OllamaProviderError: LocalizedError, ProviderHealthDescribing {
         switch self {
         case .noKey, .unauthorized: return .signedOut(message)
         case .offline, .server: return .stale(message)
-        case .unexpectedStatus, .malformed, .noLimits: return .unavailable(message)
+        case .unexpectedStatus, .malformed, .noLimits, .totalsOnly: return .unavailable(message)
         }
     }
 }

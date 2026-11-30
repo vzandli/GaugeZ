@@ -46,6 +46,9 @@ rail on the edge of your screen. Hover to expand it, read the rings, get back to
   Antigravity sessions are working, waiting, or idle. The rail can peek and chime when a
   session finishes or needs input, and clicking it lands on the session's own terminal tab
   in Terminal.app, iTerm2, Ghostty, and cmux.
+- **Gaugedock.** Optional. A pill beside the Dock for Claude Code sessions running in a
+  terminal: what Claude is doing, the latest exchange, its questions and permission prompts,
+  slash commands, a stop button, and a line to send it a message without switching windows.
 - **Multiple Claude Code accounts.** Each `~/.claude-*` profile gets its own ring.
 - **Make it yours.** Reorder and rename accounts, resize the notch, pick an edge and display
   or carry the rail to another edge, hide it over full-screen apps, choose glass or solid and
@@ -101,6 +104,10 @@ their apps already hold.
 - Session activity reads local metadata. When Claude supplies no status, GaugeZ reads up to
   64 KB from the end of its local transcript to infer activity. Transcript text is never stored
   by GaugeZ or sent over the network.
+- Gaugedock, when switched on, reads the session's local transcript to show the conversation
+  and what Claude is asking, and types what you send into the terminal the session runs in.
+  For VS Code, Cursor, and Windsurf it installs a small helper extension on first send.
+  Nothing it reads leaves this Mac.
 - Near expiry, GaugeZ can launch standalone Claude Code with empty input to renew its sign-in;
   no prompt is supplied. Renewal is attempted once per expiry, with a ten-minute cooldown.
 - No analytics, telemetry, or accounts. The only outbound call GaugeZ makes on its own is
@@ -164,6 +171,7 @@ GaugeZ/
 ├── Providers/     One adapter per provider
 ├── Credentials/   Keychain and config-file discovery, in-memory secret cache
 ├── Sessions/      Session activity readers, completion watcher, chimes
+├── Dock/          Gaugedock: the pill beside the Dock
 ├── Rail/          Edge panel, rail geometry, meters, detail and settings cards
 ├── Windows/       Settings, usage overview, What's New
 ├── Design/        Brand font and styling
@@ -182,6 +190,7 @@ guessed number when the upstream format changes.
 
 Claude transcript activity handling, Codex turn detection, usage pace, the full-screen check,
 the GitHub Copilot, GLM, Kimi, Command Code, Devin, Kiro, Ollama, MiniMax, and Gemini API rings,
-several provider logos, and terminal tab focus on session click are adapted from Codenotch
+several provider logos, terminal tab focus on session click, and Gaugedock (from Codedock) are
+adapted from Codenotch
 (MIT); see [Third-party notices](GaugeZ/Resources/ThirdPartyNotices.txt).
 Edge rail design inspiration: [@hivinz_](https://x.com/hivinz_).

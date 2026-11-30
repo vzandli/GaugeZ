@@ -174,7 +174,7 @@ enum TerminalTabFocus {
 
     /// The process and its parents, nearest first, bounded — no real chain from an agent
     /// to its terminal is deeper than a handful.
-    private static func ancestry(of pid: pid_t, limit: Int = 8) -> [pid_t] {
+    static func ancestry(of pid: pid_t, limit: Int = 8) -> [pid_t] {
         var chain: [pid_t] = []
         var current = pid
         while chain.count < limit, current > 1 {

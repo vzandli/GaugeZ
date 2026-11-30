@@ -1,3 +1,5 @@
+import ApplicationServices
+import Combine
 import SwiftUI
 
 private enum SettingsDestination: String, CaseIterable, Identifiable {
@@ -5,6 +7,7 @@ private enum SettingsDestination: String, CaseIterable, Identifiable {
     case notifications = "Notifications"
     case providers = "Providers"
     case appearance = "Appearance"
+    case gaugedock = "Gaugedock"
     case diagnostics = "Diagnostics"
     case updates = "Updates"
 
@@ -16,6 +19,8 @@ private enum SettingsDestination: String, CaseIterable, Identifiable {
         case .notifications: "Notifications"
         case .providers: "Providers"
         case .appearance: "Appearance"
+        // The feature's own name, the same in every language.
+        case .gaugedock: LocalizedStringKey(stringLiteral: GaugedockController.name)
         case .diagnostics: "Diagnostics"
         case .updates: "Updates"
         }
@@ -27,6 +32,7 @@ private enum SettingsDestination: String, CaseIterable, Identifiable {
         case .notifications: "bell.badge.fill"
         case .providers: "square.stack.3d.up.fill"
         case .appearance: "paintbrush.pointed.fill"
+        case .gaugedock: "dock.rectangle"
         case .diagnostics: "waveform.path.ecg"
         case .updates: "arrow.triangle.2.circlepath"
         }
@@ -73,6 +79,8 @@ struct SettingsView: View {
                     ProvidersSettingsPage(store: store)
                 case .appearance:
                     AppearanceSettingsPage(store: store)
+                case .gaugedock:
+                    GaugedockSettingsPage(store: store)
                 case .diagnostics:
                     DiagnosticsSettingsPage(store: store)
                 case .updates:
@@ -622,6 +630,81 @@ private struct GeneralSettingsPage: View {
                     }
                 }
             }
+        }
+    }
+}
+
+/// Gaugedock: the pill beside the Dock. Its switch, what it reads and does, and the two things
+/// it needs from macOS and the editor, said plainly.
+private struct GaugedockSettingsPage: View {
+    @ObservedObject var store: UsageStore
+    /// Accessibility is granted in System Settings, outside the app: asked again while this
+    /// page is open, so "Allowed" appears without reopening Settings.
+    @State private var trusted = AXIsProcessTrusted()
+    private let trustPoll = Timer.publish(every: 1.5, on: .main, in: .common).autoconnect()
+
+    var body: some View {
+        SettingsPageContainer {
+            SettingsPageHeader(
+                eyebrow: "CLAUDE CODE",
+                title: LocalizedStringKey(stringLiteral: GaugedockController.name),
+                subtitle: "A pill beside the Dock that talks to your Claude Code sessions."
+            )
+
+            SettingsGroup("Sessions") {
+                SettingsControlRow(title: "Show Gaugedock beside the Dock", subtitle: "The ring of the Claude session you are talking to, what it is doing, and a line to send it a message. Click its repository to step to the next session; the arrow lists them all.") {
+                    Toggle("Show Gaugedock beside the Dock", isOn: $store.gaugedockEnabled).labelsHidden().toggleStyle(SettingsPalette.toggle)
+                }
+                SettingsRowDivider()
+                Text("Gaugedock reads the session's transcript to show the conversation and what Claude is asking, and types what you send into the terminal it runs in. Nothing leaves this Mac.")
+                    .font(.system(size: 10.5))
+                    .foregroundStyle(SettingsPalette.tertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 11)
+            }
+
+            if store.gaugedockEnabled {
+                SettingsGroup("Appearance") {
+                    SettingsControlRow(title: "Look", subtitle: "Match the Dock uses the Dock's own frosted glass. Flat White and Flat Black are solid, with text to match.") {
+                        Picker("Look", selection: $store.gaugedockLook) {
+                            ForEach(DockTheme.allCases) { Text($0.title).tag($0) }
+                        }
+                        .labelsHidden().frame(width: 150)
+                    }
+                    SettingsRowDivider()
+                    SettingsControlRow(title: "Side of the Dock", subtitle: "It moves to the other side when there is no room.") {
+                        Picker("Side of the Dock", selection: $store.gaugedockOnLeft) {
+                            Text("Left").tag(true)
+                            Text("Right").tag(false)
+                        }
+                        .labelsHidden().frame(width: 150)
+                    }
+                }
+
+                SettingsGroup("What it needs") {
+                    SettingsControlRow(title: "Accessibility", subtitle: "To sit level with the Dock's icons, and to type into terminals other than Terminal and iTerm2.") {
+                        if trusted {
+                            Text("Allowed").font(.system(size: 12, weight: .medium)).foregroundStyle(SettingsPalette.secondary)
+                        } else {
+                            Button("Allow…") { DockFrame.requestTrust() }
+                        }
+                    }
+                    SettingsRowDivider()
+                    Text("Sessions in VS Code, Cursor or Windsurf are reached through a small extension GaugeZ installs there the first time you send to one. Reload the editor's window once after that.")
+                        .font(.system(size: 10.5))
+                        .foregroundStyle(SettingsPalette.tertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 11)
+                }
+            }
+        }
+        .onReceive(trustPoll) { _ in
+            let now = AXIsProcessTrusted()
+            if now != trusted { trusted = now }
         }
     }
 }

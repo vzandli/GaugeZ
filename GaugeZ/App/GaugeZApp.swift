@@ -15,6 +15,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var settingsObserver: NSObjectProtocol?
     private var whatsNew: WhatsNewWindowController?
     private var cancellables = Set<AnyCancellable>()
+    /// Gaugedock: the pill beside the Dock. Only while its setting is on.
+    private var gaugedock: GaugedockController?
 
     static func main() {
         let app = NSApplication.shared
@@ -49,6 +51,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         store.$displayMode.dropFirst().removeDuplicates().receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.updateQuietPlace() }.store(in: &cancellables)
         rebuildPanels()
+        applyGaugedock()
+        store.$gaugedockEnabled.dropFirst().removeDuplicates().receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.applyGaugedock() }.store(in: &cancellables)
+        // The accounts it follows are the Claude accounts switched on in Providers.
+        store.$enabledProviders.dropFirst().removeDuplicates().receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.applyGaugedock() }.store(in: &cancellables)
         store.$selectedDisplayID.dropFirst().removeDuplicates().receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.rebuildPanels() }.store(in: &cancellables)
         // Each controller already repositions itself on this notification. Tearing the panels
@@ -99,6 +107,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         } else if !whatsNew.showIfNeeded(), !UserDefaults.standard.bool(forKey: "hasSeenIntroduction") {
             openSettingsWindow()
         }
+    }
+
+    /// Shows or takes away Gaugedock to match its setting, following the Claude accounts that
+    /// are switched on.
+    private func applyGaugedock() {
+        guard store.gaugedockEnabled else {
+            gaugedock?.close()
+            gaugedock = nil
+            return
+        }
+        if gaugedock == nil { gaugedock = GaugedockController(store: store) }
+        let profiles: [ClaudeProfile]
+        if let home = GaugedockController.debugHome {
+            profiles = [ClaudeProfile(home: home)]
+        } else if store.isPreview {
+            // Preview data never reads this Mac's real sessions.
+            profiles = []
+        } else {
+            profiles = store.visibleProviders.filter { $0.kind == .claude }.map { ClaudeProfile(provider: $0) }
+        }
+        gaugedock?.watch(profiles)
     }
 
     /// The displays the current panels were built for, so a screen-parameter change that

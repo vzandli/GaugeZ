@@ -2,7 +2,7 @@
 // See ThirdPartyNotices.txt.
 import Foundation
 
-/// Reads Kiro's monthly credits by asking `kiro-cli chat --no-interactive /usage`.
+/// Reads Kiro's monthly credits by asking `kiro-cli chat --agent-engine v2 --no-interactive /usage`.
 ///
 /// kiro-cli owns the sign-in and its refresh. GaugeZ never mints, rotates or writes that session:
 /// it runs one read-only command and parses the card the CLI prints. A CLI that says it is logged
@@ -49,7 +49,13 @@ actor KiroUsageProvider: UsageProviding {
 /// session, so GaugeZ needs no keychain access and no credential file of its own.
 enum KiroCLI {
     /// Non-interactive chat with a single `/usage` prompt.
-    static let arguments = ["chat", "--no-interactive", "/usage"]
+    ///
+    /// The engine is named because the V3 engine does not run `/usage` itself in a headless
+    /// chat: it hands it to the model as a prompt, and every poll then spends credits until the
+    /// timeout kills it. A saved `chat.agentEngine v3`, which kiro-cli's own upgrade prompt
+    /// writes, is enough to get there. `--agent-engine` outranks that setting for this one call
+    /// without changing it, and is accepted on `chat` only, not before it.
+    static let arguments = ["chat", "--agent-engine", "v2", "--no-interactive", "/usage"]
     /// Long enough for a cold start, short enough that a wedged CLI cannot hold a refresh open.
     static let timeout: TimeInterval = 20
 
@@ -140,6 +146,10 @@ enum KiroCLI {
         // A non-zero exit is the CLI declining to answer, which in practice means no sign-in —
         // but its own words come first, so "not logged in" is not reported as a crash.
         guard process.terminationStatus == 0 else {
+            // A CLI that does not take the engine pin says so by name before it runs anything.
+            // That is not a missing sign-in, and asking again without the pin is not safe: the
+            // unpinned call is the one a V3 engine sends to the model.
+            if (out + err).contains("--agent-engine") { throw KiroProviderError.enginePinRejected }
             if KiroUsageParser.mentionsSignedOut(out + "\n" + err) { throw KiroProviderError.notSignedIn }
             throw KiroProviderError.commandFailed(process.terminationStatus)
         }
@@ -317,6 +327,7 @@ enum KiroProviderError: LocalizedError, ProviderHealthDescribing {
     case timedOut
     case commandFailed(Int32)
     case noReading
+    case enginePinRejected
 
     var errorDescription: String? {
         switch self {
@@ -325,6 +336,7 @@ enum KiroProviderError: LocalizedError, ProviderHealthDescribing {
         case .timedOut: String(localized: "kiro-cli did not answer in time.", bundle: .language)
         case .commandFailed(let status): String(localized: "kiro-cli exited with status \(status).", bundle: .language)
         case .noReading: String(localized: "kiro-cli reported no credit usage.", bundle: .language)
+        case .enginePinRejected: String(localized: "kiro-cli rejected --agent-engine v2. Update kiro-cli to read usage.", bundle: .language)
         }
     }
 
@@ -333,7 +345,7 @@ enum KiroProviderError: LocalizedError, ProviderHealthDescribing {
         switch self {
         case .notSignedIn: return .signedOut(message)
         case .timedOut: return .stale(message)
-        case .notInstalled, .commandFailed, .noReading: return .unavailable(message)
+        case .notInstalled, .commandFailed, .noReading, .enginePinRejected: return .unavailable(message)
         }
     }
 }

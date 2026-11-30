@@ -26,6 +26,7 @@ struct ProviderRegressionTests {
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
         try await codenotchUpdates(root, defaults)
+        try gaugedockReaders(root)
         try await portedFeatures(root, defaults)
         try profiles(root)
         try credentials()
@@ -71,6 +72,111 @@ struct ProviderRegressionTests {
     }
 
     // MARK: - Pace, thresholds, Codex turns and extras
+
+    /// Gaugedock's readers: the conversation, the live line, the pending question, slash
+    /// commands and the repository a session works in. All fixtures; no session is touched.
+    static func gaugedockReaders(_ root: URL) throws {
+        func lines(_ records: [[String: Any]], cutFirst: Bool = false) -> Data {
+            // A cut first line, as a real tail starts mid-record.
+            var text = cutFirst ? "{\"type\":\"assist\n" : ""
+            for record in records { text += String(data: try! JSONSerialization.data(withJSONObject: record), encoding: .utf8)! + "\n" }
+            return Data(text.utf8)
+        }
+        func reply(id: String, tokens: Int, blocks: [[String: Any]]) -> [String: Any] {
+            ["type": "assistant", "message": ["id": id, "content": blocks, "usage": ["output_tokens": tokens]]]
+        }
+        func use(_ id: String, _ name: String, _ input: [String: Any]) -> [String: Any] {
+            ["type": "assistant", "message": ["content": [["type": "tool_use", "id": id, "name": name, "input": input]]]]
+        }
+        let prompt: [String: Any] = ["type": "user", "timestamp": "2026-11-27T03:00:00.000Z",
+                                     "message": ["role": "user", "content": "fix the sidebar"]]
+
+        // The conversation: what was typed and what Claude wrote, never the machinery between.
+        let messages = ClaudeConversation.read(tail: lines([
+            ["type": "user", "uuid": "1", "message": ["content": "fix the header"]],
+            ["type": "assistant", "uuid": "2", "message": ["content": [["type": "text", "text": "Looking at it."], ["type": "tool_use", "name": "Read", "input": [:]]]]],
+            ["type": "user", "uuid": "3", "message": ["content": [["type": "tool_result", "content": "file"]]]],
+            ["type": "user", "uuid": "4", "message": ["content": "<command-name>/model</command-name>"]],
+            ["type": "assistant", "uuid": "5", "isSidechain": true, "message": ["content": [["type": "text", "text": "subagent"]]]],
+            ["type": "assistant", "uuid": "6", "message": ["content": [["type": "text", "text": "Done."]]]]
+        ]))
+        try expect(messages.map(\.text) == ["fix the header", "Looking at it.", "Done."], "The conversation is your words and Claude's, not the tools")
+        try expect(messages.map(\.role) == [.you, .claude, .claude], "Each message keeps its speaker")
+        try expect(ClaudeConversation.read(tail: lines((0..<60).map { ["type": "user", "uuid": "\($0)", "message": ["content": "m\($0)"]] }), limit: 40).first?.text == "m20", "Only the last messages are kept")
+
+        // The live line: the running tool, this turn's tokens, and when the turn began.
+        let editing = ClaudeLiveActivity.read(tail: lines([prompt, reply(id: "m1", tokens: 120, blocks: [
+            ["type": "text", "text": "Let me look."], ["type": "tool_use", "name": "Edit", "input": ["file_path": "/x/Sources/GaugedockView.swift"]]])], cutFirst: true))
+        try expect(editing?.doing == "Editing GaugedockView.swift" && editing?.tokens == 120, "A running tool is said as the terminal says it")
+        try expect(editing?.startedAt == ISO8601DateFormatter().date(from: "2026-11-27T03:00:00Z"), "The turn starts at the prompt")
+        let thinking = ClaudeLiveActivity.read(tail: lines([prompt, reply(id: "m1", tokens: 50, blocks: [["type": "tool_use", "name": "Read", "input": ["file_path": "/a/b.swift"]]]),
+                                                            ["type": "user", "message": ["content": [["type": "tool_result", "tool_use_id": "t1", "content": "ok"]]]]]))
+        try expect(thinking?.doing == nil && thinking?.tokens == 50, "A tool result back means thinking again, in the same turn")
+        let several = ClaudeLiveActivity.read(tail: lines([prompt,
+            reply(id: "m1", tokens: 300, blocks: [["type": "thinking", "thinking": "…"]]),
+            reply(id: "m1", tokens: 300, blocks: [["type": "text", "text": "Done."]]),
+            reply(id: "m2", tokens: 40, blocks: [["type": "tool_use", "name": "Bash", "input": ["command": "make build", "description": "Build the app"]]])]))
+        try expect(several?.tokens == 340 && several?.doing == "Running build the app", "One reply written as several records is counted once")
+        let thisTurn = ClaudeLiveActivity.read(tail: lines([["type": "user", "message": ["content": "first"]],
+            reply(id: "old", tokens: 9_000, blocks: [["type": "text", "text": "before"]]), prompt, reply(id: "new", tokens: 10, blocks: [["type": "text", "text": "hi"]])]))
+        try expect(thisTurn?.tokens == 10, "Only this turn's tokens count")
+        var side = reply(id: "s1", tokens: 999, blocks: [["type": "tool_use", "name": "Grep", "input": ["pattern": "foo"]]])
+        side["isSidechain"] = true
+        let agent = ClaudeLiveActivity.read(tail: lines([prompt, reply(id: "m1", tokens: 5, blocks: [["type": "tool_use", "name": "Task", "input": ["description": "Explore the code"]]]), side]))
+        try expect(agent?.doing == "Agent: Explore the code" && agent?.tokens == 5, "A subagent's records are not the session's")
+        let cut = ClaudeLiveActivity.read(tail: lines([reply(id: "m9", tokens: 70, blocks: [["type": "tool_use", "name": "Read", "input": ["file_path": "/a/Notes.md"]]])]))
+        try expect(cut?.doing == "Reading Notes.md" && cut?.tokens == 0 && cut?.startedAt == nil, "A turn that began before the tail still says what it is doing, with no count that could fall")
+        try expect(ClaudeLiveActivity.read(tail: Data()) == nil, "An empty tail holds no turn")
+        try expect(ClaudeLiveActivity.tokensText(980) == "↓ 980" && ClaudeLiveActivity.tokensText(2_340) == "↓ 2.3k", "Tokens read like the terminal")
+        try expect(ClaudeLiveActivity.describe(tool: "mcp__server__do_thing", input: [:]) == "Using thing"
+                   && ClaudeLiveActivity.describe(tool: "WebFetch", input: ["url": "https://example.invalid/a"]) == "Fetching example.invalid", "MCP tools and fetches are summed up")
+
+        // What the session waits on: a question with choices, or a tool wanting permission.
+        let asked = ClaudePendingQuestion.read(tail: lines([use("t1", "AskUserQuestion", ["questions": [["question": "Which colour?", "options": [
+            ["label": "Blue", "description": "calm"], ["label": "Red", "description": "loud"]]]]])]))
+        try expect(asked?.title == "Which colour?" && asked?.choices.map(\.label) == ["Blue", "Red"] && asked?.choices.map(\.key) == ["1", "2"], "A question lists its choices with the keys the terminal takes")
+        let permission = ClaudePendingQuestion.read(tail: lines([use("t2", "Bash", ["command": "rm -rf build"])]))
+        try expect(permission?.title == "Allow: Running rm -rf build?" && permission?.choices.count == 3, "A tool waiting is a permission prompt")
+        try expect(ClaudePendingQuestion.read(tail: lines([use("t3", "Read", ["file_path": "/a"]),
+            ["type": "user", "message": ["content": [["type": "tool_result", "tool_use_id": "t3", "content": "ok"]]]]])) == nil, "An answered tool is not asked again")
+        try expect(ClaudePendingQuestion.read(tail: lines([use("t4", "AskUserQuestion", ["questions": [["question": "?", "options": []]]])])) == nil, "A question with no choices is not shown as one")
+
+        // Slash commands: built-ins, the repository's own, ranked by what is typed.
+        let listed = [SlashCommand(name: "context", summary: ""), SlashCommand(name: "compact", summary: ""),
+                      SlashCommand(name: "accompany", summary: ""), SlashCommand(name: "model", summary: "")]
+        try expect(SlashCommand.matching("comp", in: listed).map(\.name) == ["compact", "accompany"], "Names that start with the query come first")
+        try expect(SlashCommand.matching("", in: listed, limit: 2).count == 2 && SlashCommand.matching("zzz", in: listed).isEmpty, "The list is bounded, and empty when nothing fits")
+        try expect(SlashCommand(name: "config", summary: "").opensInTerminal && !SlashCommand(name: "compact", summary: "").opensInTerminal, "Commands with a picker of their own are marked")
+        try expect(SlashCommand(name: "fast", summary: "").choices?.map(\.name) == ["fast on", "fast off"] && SlashCommand(name: "compact", summary: "").choices == nil, "A command's own options are offered in the pill")
+        let repo = root.appendingPathComponent("gaugedock-repo")
+        let commands = repo.appendingPathComponent(".claude/commands/frontend")
+        let skill = repo.appendingPathComponent(".claude/skills/release-notes")
+        try FileManager.default.createDirectory(at: commands, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: skill, withIntermediateDirectories: true)
+        try Data("---\ndescription: \"Lint the UI\"\n---\nRun the linter.".utf8).write(to: commands.appendingPathComponent("lint.md"))
+        try Data("---\nname: notes\ndescription: Write release notes\n---\n".utf8).write(to: skill.appendingPathComponent("SKILL.md"))
+        let found = SlashCommand.available(cwd: repo.path)
+        try expect(found.first { $0.name == "frontend:lint" }?.summary == "Lint the UI", "A repository's command is named by its path")
+        try expect(found.first { $0.name == "notes" }?.summary == "Write release notes", "A skill is named by its front matter")
+        try expect(found.contains { $0.name == "compact" }, "The built-ins are always there")
+
+        // Where a session works: the repository above its folder, and the branch in HEAD.
+        let git = repo.appendingPathComponent(".git")
+        try FileManager.default.createDirectory(at: git, withIntermediateDirectories: true)
+        try Data("ref: refs/heads/feature/dock\n".utf8).write(to: git.appendingPathComponent("HEAD"))
+        let place = SessionPlace.repository(at: commands.path)
+        try expect(place?.name == "gaugedock-repo" && place?.branch == "feature/dock", "A session deep in a repository is placed by the repository and its branch")
+        try Data("0123456789abcdef0123456789abcdef01234567\n".utf8).write(to: git.appendingPathComponent("HEAD"))
+        try expect(SessionPlace.repository(at: repo.path)?.branch == "0123456", "A detached HEAD is named by its short hash")
+        let worktree = root.appendingPathComponent("gaugedock-worktree")
+        try FileManager.default.createDirectory(at: worktree, withIntermediateDirectories: true)
+        let linked = git.appendingPathComponent("worktrees/wt")
+        try FileManager.default.createDirectory(at: linked, withIntermediateDirectories: true)
+        try Data("ref: refs/heads/wt-branch\n".utf8).write(to: linked.appendingPathComponent("HEAD"))
+        try Data("gitdir: \(linked.path)\n".utf8).write(to: worktree.appendingPathComponent(".git"))
+        try expect(SessionPlace.repository(at: worktree.path)?.branch == "wt-branch", "A worktree's .git file is followed to its HEAD")
+        try expect(SessionPlace.repository(at: nil) == nil && SessionPlace.repository(at: "") == nil, "No folder means no place")
+    }
 
     static func paceAndThresholds() throws {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
@@ -219,6 +325,31 @@ struct ProviderRegressionTests {
                      #"{"usage":{"limit":"100","used":"none"}}"#, #"{"limits":[]}"#] {
             try rejects({ _ = try KimiUsageParser.read(from: Data(json.utf8)) }, "Missing or invalid Kimi data is not free quota: \(json)")
         }
+
+        // The current `usages` object: precise ratios, and the monthly quotas the legacy rows never carried.
+        let current = Data(#"""
+        {"limits":[{"window":{"duration":300,"timeUnit":"TIME_UNIT_MINUTE"},
+                    "detail":{"limit":"100","used":"38","remaining":"62","resetTime":"2026-11-05T15:58:26.882959Z"}}],
+         "usages":{"limit_5h":{"used_ratio":0.3832,"reset_time":"2026-11-05T15:58:26Z"},
+                   "limit_month_total":{"used_ratio":0.0233,"reset_time":"2026-12-06T00:00:00Z"},
+                   "limit_month_code":{"used_ratio":0.0189,"reset_time":"2026-12-06T00:00:00Z"}}}
+        """#.utf8)
+        let ratios = try KimiUsageParser.read(from: current)
+        try expect(ratios.windows.map(\.id) == ["rolling", "monthly-total", "monthly-code"], "Kimi's current quotas are read, monthly ones included")
+        try expect(abs(ratios.windows[0].usedPercent - 38.32) < 0.0001 && ratios.windows[0].durationMinutes == 300, "The precise ratio replaces the rounded legacy row")
+        try expect(abs(ratios.windows[1].usedPercent - 2.33) < 0.0001 && ratios.windows[1].durationMinutes == nil, "Kimi states no monthly cycle length, so none is claimed")
+        try expect(ratios.windows[1].resetsAt == KimiUsageParser.date(from: "2026-12-06T00:00:00Z"), "Monthly resets come from the API")
+        let currentOnly = try KimiUsageParser.read(from: Data(#"{"usages":{"limit_5h":{"used_ratio":0},"limit_7d":{"used_ratio":"0.125"}}}"#.utf8))
+        try expect(currentOnly.windows.map(\.id) == ["rolling", "weekly"] && currentOnly.windows[0].usedPercent == 0 && currentOnly.windows[1].usedPercent == 12.5, "A zero ratio is a reading, and string ratios parse")
+        let replaced = try KimiUsageParser.read(from: Data(#"{"usage":{"limit":100,"used":2},"limits":[{"window":{"duration":1,"timeUnit":"TIME_UNIT_WEEK"},"detail":{"limit":100,"used":3}}],"usages":{"limit_7d":{"used_ratio":0.125}}}"#.utf8))
+        try expect(replaced.windows.map(\.id) == ["weekly"] && replaced.windows[0].usedPercent == 12.5, "A current quota replaces every legacy duplicate")
+        try expect(try KimiUsageParser.read(from: Data(#"{"usages":{"limit_month_total":{"used_ratio":1.2}}}"#.utf8)).windows[0].isExhausted, "A monthly-only account over quota reads as spent")
+        for ratio in ["null", "true", "-0.1", #""NaN""#, #""Infinity""#] {
+            let mixed = #"{"limits":[{"window":{"duration":5,"timeUnit":"TIME_UNIT_HOUR"},"detail":{"limit":100,"used":8}}],"usages":{"limit_5h":{"used_ratio":\#(ratio)},"limit_month_total":{"used_ratio":\#(ratio)}}}"#
+            let kept = try KimiUsageParser.read(from: Data(mixed.utf8))
+            try expect(kept.windows.map(\.id) == ["rolling"] && kept.windows[0].usedPercent == 8, "An unreadable ratio keeps the legacy row: \(ratio)")
+        }
+        try rejects({ _ = try KimiUsageParser.read(from: Data(#"{"usages":{"unknown":{"used_ratio":0.5}}}"#.utf8)) }, "An unnamed Kimi quota is not a reading")
 
         // Credentials
         let home = root.appendingPathComponent("kimi-home")
@@ -409,6 +540,17 @@ struct ProviderRegressionTests {
                      #"{"limits":{"monthly":{"usage":-1}}}"#] {
             try rejects({ _ = try OllamaUsageParser.windows(from: Data(json.utf8)) }, "Missing or invalid Ollama data is not free quota: \(json)")
         }
+
+        // The newer cloud answer: request totals and no limit. Recognized, and never drawn as a ring.
+        for json in [#"{"range":"7d","scope":"self","from":"2026-10-01T00:00:00Z","until":"2026-10-08T18:59:58Z","totals":{"request_count":6912},"buckets":[{"request_count":895}]}"#,
+                     #"{"range":"7d","buckets":[{"request_count":100},{"request_count":250}]}"#,
+                     #"{"limits":{},"totals":{"request_count":0}}"#] {
+            do { _ = try OllamaUsageParser.windows(from: Data(json.utf8)); throw Failure(description: "Expected Ollama totals-only: \(json)") }
+            catch OllamaProviderError.totalsOnly { checks += 1 }
+        }
+        try expect(OllamaProviderError.totalsOnly.providerHealth == .unavailable(OllamaProviderError.totalsOnly.errorDescription!), "Totals without a limit are unavailable, not signed out")
+        let withTotals = Data(#"{"limits":{"monthly":{"usage":0.5}},"totals":{"request_count":9}}"#.utf8)
+        try expect(try OllamaUsageParser.windows(from: withTotals).map(\.id) == ["monthly"], "A limit still wins when totals ride along")
     }
 
     static func ollamaNetworking(defaults: UserDefaults) async throws {
@@ -605,6 +747,26 @@ struct ProviderRegressionTests {
         let text = try KiroCLI.run(binary: answering, timeout: 10)
         try expect(try KiroUsageParser.reading(from: text).credits.usedPercent == 7, "The card is read back off a CLI that answers on stderr, with stdin closed")
 
+        // The engine is pinned: a V3 engine hands an unpinned `/usage` to the model and bills for it.
+        try expect(KiroCLI.arguments == ["chat", "--agent-engine", "v2", "--no-interactive", "/usage"], "The Kiro poll names the V2 engine")
+        let pinned = try makeScript(root.appendingPathComponent("kiro-pinned"), body: """
+        case " $* " in
+          *" --agent-engine v2 "*) echo "Estimated Usage | 5%"; exit 0 ;;
+        esac
+        exec /bin/sleep 30
+        """)
+        try expect(try KiroCLI.run(binary: pinned, timeout: 5).contains("Estimated Usage"), "Only the pinned call gets the card")
+        let calls = root.appendingPathComponent("kiro-calls")
+        let unpinnable = try makeScript(root.appendingPathComponent("kiro-old"), body: """
+        echo "$*" >> '\(calls.path)'
+        echo "error: unexpected argument '--agent-engine' found" 1>&2
+        exit 2
+        """)
+        do { _ = try KiroCLI.run(binary: unpinnable, timeout: 10); throw Failure(description: "Expected the engine pin refusal") }
+        catch KiroProviderError.enginePinRejected { checks += 1 }
+        try expect(try String(contentsOf: calls, encoding: .utf8).split(separator: "\n") == ["chat --agent-engine v2 --no-interactive /usage"], "A CLI that refuses the pin is never asked again without it")
+        try expect(KiroProviderError.enginePinRejected.providerHealth == .unavailable(KiroProviderError.enginePinRejected.errorDescription!), "A refused pin is not a sign-out")
+
         let refusing = try makeScript(root.appendingPathComponent("kiro-out"), body: """
         echo "You are not logged in. Run kiro-cli login." 1>&2
         exit 1
@@ -698,9 +860,10 @@ struct ProviderRegressionTests {
             throw Failure(description: "Expected MiniMax envelope 401")
         } catch MiniMaxProviderError.unauthorized { checks += 1 }
 
-        try expect(MiniMaxUsageParser.codingPlanToken(from: "sk-api-fixture") == nil, "A pay-as-you-go key has no plan to meter")
-        try expect(MiniMaxUsageParser.codingPlanToken(from: " Bearer sk-cp-fixture ") == "sk-cp-fixture", "A pasted Bearer prefix is stripped")
-        try expect(MiniMaxUsageParser.codingPlanToken(from: "   ") == nil, "An empty key is not a key")
+        try expect(MiniMaxUsageParser.codingPlanToken(from: "sk-api-fixture", region: .global) == nil, "A pay-as-you-go key has no plan to meter")
+        try expect(MiniMaxUsageParser.codingPlanToken(from: "sk-api-fixture", region: .china) == "sk-api-fixture", "China's Token Plan has metered an sk-api key, so it is asked")
+        try expect(MiniMaxUsageParser.codingPlanToken(from: " Bearer sk-cp-fixture ", region: .global) == "sk-cp-fixture", "A pasted Bearer prefix is stripped")
+        try expect(MiniMaxUsageParser.codingPlanToken(from: "   ", region: .china) == nil, "An empty key is not a key")
         try expect(MiniMaxUsageParser.envelopeStatus(in: Data(#"{"base_resp":{"status_code":1004}}"#.utf8)) == 1004, "Envelope status is read from base_resp")
         try expect(MiniMaxUsageParser.isRateLimited(status: 200, envelope: 2045), "Overloaded under HTTP 200 is a throttle")
         try expect(MiniMaxUsageParser.isMissingEndpoint(status: 200, envelope: 1004), "A bearer 1004 means try the other remains path")
@@ -765,6 +928,20 @@ struct ProviderRegressionTests {
         do { _ = try await payg.fetchSnapshot(); throw Failure(description: "Expected pay-as-you-go key") }
         catch MiniMaxProviderError.payAsYouGoKey { checks += 1 }
         try expect(FixtureProtocol.requests.count == count, "No MiniMax request without a plan key")
+
+        // China meters some sk-api keys on Token Plan; a refusal there is still the wrong kind of key.
+        let chinaPayg = MiniMaxUsageProvider(session: session, retryPolicy: policy, loadAPIKey: { "sk-api-fixture" }, resolveRegion: { .china })
+        FixtureProtocol.requests = []
+        FixtureProtocol.responses = [(200, body)]
+        let metered = try await chinaPayg.fetchSnapshot()
+        try expect(metered.windows.map(\.usedPercent) == [70, 10] && FixtureProtocol.requests.last!.value(forHTTPHeaderField: "Authorization") == "Bearer sk-api-fixture", "An sk-api key is read on the China host")
+        FixtureProtocol.responses = [(401, "{}")]
+        do { _ = try await chinaPayg.fetchSnapshot(); throw Failure(description: "Expected pay-as-you-go refusal") }
+        catch MiniMaxProviderError.payAsYouGoKey { checks += 1 }
+        FixtureProtocol.responses = [(429, "{}")]
+        do { _ = try await chinaPayg.fetchSnapshot(); throw Failure(description: "Expected MiniMax throttle for sk-api") }
+        catch is ProviderRetryError { checks += 1 }
+        policy.reset()
     }
 
     static func gemini(_ root: URL) async throws {
@@ -919,6 +1096,14 @@ struct ProviderRegressionTests {
         try JSONSerialization.data(withJSONObject: registry).write(to: registryFile)
         let waitingSessions = await activityReader.readClaudeSessions(profile: liveProfile)
         try expect(waitingSessions.first?.state == .waiting && waitingSessions.first?.isInferred == false, "Explicit registry waiting takes precedence over transcript")
+        // Done, with a background shell still running: reported idle, not read off a transcript
+        // whose last word is the prompt it answered.
+        registry["status"] = "shell"
+        try JSONSerialization.data(withJSONObject: registry).write(to: registryFile)
+        let shellSessions = await activityReader.readClaudeSessions(profile: liveProfile)
+        try expect(shellSessions.first?.state == .idle && shellSessions.first?.isInferred == false, "A session reporting shell is ready, not working")
+        registry["status"] = "waiting"
+        try JSONSerialization.data(withJSONObject: registry).write(to: registryFile)
         // A session suspended with ctrl-Z is left out until it is resumed.
         let sleeper = Process()
         sleeper.executableURL = URL(fileURLWithPath: "/bin/sleep")
@@ -1606,6 +1791,67 @@ struct ProviderRegressionTests {
         try Data(#"{"opencode-go":{"key":"bad\r\nheader"}}"#.utf8).write(to: file)
         try expect(OpenCodeCredentials.load(from: file) == nil, "Reject credential header injection")
         try expect(OpenCodeCredentials.load(from: root.appendingPathComponent("missing.json")) == nil, "No auth file means not signed in")
+
+        // After the Console migration the live key is `oc_sk_…` under "opencode"; the old Go key is dead.
+        try Data(#"{"opencode":{"type":"api","key":"oc_sk_file"},"opencode-go":{"type":"api","key":"sk-old"}}"#.utf8).write(to: file)
+        try expect(OpenCodeCredentials.load(from: file)?.token == "oc_sk_file", "A console key beats the leftover Go key")
+        try Data(#"{"opencode":{"type":"oauth","access":"oc_sk_oauth"}}"#.utf8).write(to: file)
+        try expect(OpenCodeCredentials.load(from: file) == nil, "An OAuth sign-in is not a Go usage key")
+        try Data(#"{"opencode":{"type":"api","key":"sk-not-console"}}"#.utf8).write(to: file)
+        try expect(OpenCodeCredentials.load(from: file) == nil, "Only a console key is taken from the opencode entry of the file")
+
+        // OpenCode 2.x keeps the live key in opencode.db; the file's copy answers 401.
+        let home = root.appendingPathComponent("opencode-home")
+        try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
+        let auth = home.appendingPathComponent("auth.json")
+        let database = home.appendingPathComponent("opencode.db")
+        try Data(#"{"opencode-go":{"type":"api","key":"sk-old"}}"#.utf8).write(to: auth)
+        try makeCredentialTable(at: database, rows: [
+            ("opencode-go", #"{"type":"api","key":"sk-db-older"}"#, 1, 10),
+            ("opencode-go", #"{"type":"api","key":"sk-db-newest"}"#, 1, 20),
+            ("opencode-go", #"{"type":"api","key":"sk-db-inactive"}"#, 0, 30),
+            ("openai", #"{"type":"api","key":"sk-other"}"#, 1, 40)
+        ])
+        try expect(OpenCodeCredentials.load(from: auth)?.token == "sk-db-newest", "The database's newest active Go key beats the file")
+        try makeCredentialTable(at: database, rows: [
+            ("opencode-go", #"{"type":"api","key":"sk-db"}"#, 1, 20),
+            ("opencode", #"{"type":"oauth","access":"oauth-db"}"#, 1, 30)
+        ])
+        try Data(#"{"opencode":{"type":"api","key":"oc_sk_file"},"opencode-go":{"type":"api","key":"sk-old"}}"#.utf8).write(to: auth)
+        try expect(OpenCodeCredentials.load(from: auth)?.token == "oc_sk_file", "A database sk- row does not hide a console key in the file")
+        try makeCredentialTable(at: database, rows: [
+            ("opencode-go", #"{"type":"api","key":"sk-db"}"#, 1, 30),
+            ("opencode", #"{"type":"api","key":"oc_sk_db"}"#, 1, 10)
+        ])
+        try expect(OpenCodeCredentials.load(from: auth)?.token == "oc_sk_db", "A console key in the database wins wherever it sits")
+        try makeCredentialTable(at: database, rows: [("opencode", #"{"type":"oauth","access":"oauth-db"}"#, 1, 30)])
+        try Data("{}".utf8).write(to: auth)
+        try expect(OpenCodeCredentials.load(from: auth) == nil, "An OAuth row alone is not a Go usage key")
+        try makeCredentialTable(at: database, rows: [("opencode-go", #"{"type":"api","key":"bad\r\nheader"}"#, 1, 30)])
+        try expect(OpenCodeCredentials.load(from: auth) == nil, "Reject header injection from the database too")
+
+        let expired = Data(#"{"error":{"type":"authentication_error","code":"api_key_expired","message":"This API key has expired."}}"#.utf8)
+        try expect(OpenCodeUsageParser.isExpiredKey(expired), "An expired console key is named by its error code")
+        try expect(!OpenCodeUsageParser.isExpiredKey(Data(#"{"error":{"code":"invalid_api_key"}}"#.utf8)) && !OpenCodeUsageParser.isExpiredKey(Data("{}".utf8)), "Any other 401 is not an expiry")
+    }
+
+    static func makeCredentialTable(at url: URL, rows: [(String, String, Int, Int)]) throws {
+        try? FileManager.default.removeItem(at: url)
+        var db: OpaquePointer?
+        guard sqlite3_open(url.path, &db) == SQLITE_OK else { throw Failure(description: "Could not create the OpenCode fixture database") }
+        defer { sqlite3_close(db) }
+        sqlite3_exec(db, "CREATE TABLE credential (integration_id TEXT, value TEXT, active INTEGER, time_updated INTEGER)", nil, nil, nil)
+        for row in rows {
+            var statement: OpaquePointer?
+            sqlite3_prepare_v2(db, "INSERT INTO credential VALUES (?, ?, ?, ?)", -1, &statement, nil)
+            let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
+            sqlite3_bind_text(statement, 1, row.0, -1, transient)
+            sqlite3_bind_text(statement, 2, row.1, -1, transient)
+            sqlite3_bind_int64(statement, 3, Int64(row.2))
+            sqlite3_bind_int64(statement, 4, Int64(row.3))
+            guard sqlite3_step(statement) == SQLITE_DONE else { sqlite3_finalize(statement); throw Failure(description: "Could not write the OpenCode fixture row") }
+            sqlite3_finalize(statement)
+        }
     }
 
     static func openCodeNetworking(root: URL, defaults: UserDefaults) async throws {
@@ -1624,6 +1870,9 @@ struct ProviderRegressionTests {
         FixtureProtocol.responses = [(401, "{}")]
         do { _ = try await provider.fetchSnapshot(); throw Failure(description: "Expected OpenCode 401") }
         catch OpenCodeProviderError.unauthorized { checks += 1 }
+        FixtureProtocol.responses = [(401, #"{"error":{"code":"api_key_expired"}}"#)]
+        do { _ = try await provider.fetchSnapshot(); throw Failure(description: "Expected OpenCode expired key") }
+        catch OpenCodeProviderError.keyExpired { checks += 1 }
         FixtureProtocol.responses = [(403, "{}")]
         do { _ = try await provider.fetchSnapshot(); throw Failure(description: "Expected OpenCode 403") }
         catch OpenCodeProviderError.noPlan { checks += 1 }

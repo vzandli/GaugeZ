@@ -98,6 +98,20 @@ final class UsageStore: ObservableObject {
     @Published var providerOrder: [ProviderID] = [] {
         didSet { UserDefaults.standard.set(providerOrder.map(\.rawValue), forKey: "providerOrder") }
     }
+    /// Gaugedock: the pill beside the Dock that types into a running Claude Code session. Off
+    /// unless chosen — it floats over the desktop, reads the conversation and asks for
+    /// Accessibility, none of which belongs to someone who has not asked for it.
+    @Published var gaugedockEnabled = GaugedockController.isDebugRun || UserDefaults.standard.bool(forKey: "gaugedockEnabled") {
+        didSet { UserDefaults.standard.set(gaugedockEnabled, forKey: "gaugedockEnabled") }
+    }
+    @Published var gaugedockLook = DockTheme(rawValue: ProcessInfo.processInfo.environment["GAUGEZ_DEBUG_DOCK_LOOK"]
+                                             ?? UserDefaults.standard.string(forKey: "gaugedockLook") ?? "") ?? .dark {
+        didSet { UserDefaults.standard.set(gaugedockLook.rawValue, forKey: "gaugedockLook") }
+    }
+    /// Which side of the Dock it sits on; it moves to the other where there is no room.
+    @Published var gaugedockOnLeft = UserDefaults.standard.string(forKey: "gaugedockSide") == "left" {
+        didSet { UserDefaults.standard.set(gaugedockOnLeft ? "left" : "right", forKey: "gaugedockSide") }
+    }
     @Published var headlineWindows: [String: String] = UserDefaults.standard.dictionary(forKey: "headlineWindows") as? [String: String] ?? [:] {
         didSet { UserDefaults.standard.set(headlineWindows, forKey: "headlineWindows") }
     }
@@ -406,6 +420,10 @@ final class UsageStore: ObservableObject {
             }
             UserDefaults.standard.removePersistentDomain(forName: bundleID)
         }
+        // Gaugedock's editor helpers leave their sockets here; its pasted images are in the cache
+        // folder removed above.
+        if let support = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.appendingPathComponent("GaugeZ/editor-sockets"),
+           fm.fileExists(atPath: support.path) { try fm.removeItem(at: support) }
         ProviderNicknames.removeAll()
         UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()

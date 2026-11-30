@@ -127,6 +127,11 @@ enum KimiCredentialReader {
 /// the CLI assumes when no window is stated — and each `limits[]` entry names its own window.
 /// Counts arrive as decimal *strings*. The Extra Usage wallet (`boosterWallet`) is money, not a
 /// window, and is left out.
+///
+/// The current `usages` object reports the same quotas as ratios, and the monthly ones the legacy
+/// rows never carried: `{"limit_5h":{"used_ratio":0.3832,"reset_time":"…"},"limit_7d":{…},
+/// "limit_month_total":{…},"limit_month_code":{…}}`. A ratio is exact where the legacy counts are
+/// rounded, so it replaces the legacy row of the same window. Kimi states no monthly cycle length.
 enum KimiUsageParser {
     static let endpoint = URL(string: "https://api.kimi.com/coding/v1/usages")!
 
@@ -141,6 +146,56 @@ enum KimiUsageParser {
             throw KimiProviderError.malformed
         }
 
+        let current = currentQuotas(in: root)
+        // With current ratios in hand the legacy rows are only a fallback, so one that cannot be
+        // read is dropped instead of failing the whole reading.
+        var windows = current.isEmpty ? try legacyWindows(in: root) : ((try? legacyWindows(in: root)) ?? [])
+        for quota in current {
+            if let index = windows.firstIndex(where: { $0.id == quota.id }) {
+                windows[index] = quota
+            } else {
+                windows.append(quota)
+            }
+        }
+        guard !windows.isEmpty else { throw KimiProviderError.noLimits }
+        return Read(windows: windows, plan: plan(from: root))
+    }
+
+    private static func currentQuotas(in root: [String: Any]) -> [UsageWindow] {
+        guard let usages = root["usages"] as? [String: Any] else { return [] }
+        let quotas: [(key: String, id: String, label: String, minutes: Int?)] = [
+            ("limit_5h", "rolling", String(localized: "5-hour limit", bundle: .language), 300),
+            ("limit_7d", "weekly", String(localized: "Weekly limit", bundle: .language), 10_080),
+            ("limit_month_total", "monthly-total", String(localized: "Monthly limit", bundle: .language), nil),
+            ("limit_month_code", "monthly-code", String(localized: "Monthly code limit", bundle: .language), nil)
+        ]
+        return quotas.compactMap { quota in
+            guard let detail = usages[quota.key] as? [String: Any], let ratio = ratio(detail["used_ratio"]) else { return nil }
+            return UsageWindow(
+                id: quota.id,
+                label: quota.label,
+                usedPercent: min(100, ratio * 100),
+                resetsAt: (detail["reset_time"] as? String).flatMap(date(from:)),
+                durationMinutes: quota.minutes
+            )
+        }
+    }
+
+    /// A fraction of the quota, as a number or a decimal string. A boolean bridges to NSNumber
+    /// too, and `true` is not 100% used.
+    private static func ratio(_ any: Any?) -> Double? {
+        let value: Double?
+        if let number = any as? NSNumber {
+            guard CFGetTypeID(number) != CFBooleanGetTypeID() else { return nil }
+            value = number.doubleValue
+        } else {
+            value = (any as? String).flatMap { Double($0.trimmingCharacters(in: .whitespaces)) }
+        }
+        guard let value, value.isFinite, value >= 0 else { return nil }
+        return value
+    }
+
+    private static func legacyWindows(in root: [String: Any]) throws -> [UsageWindow] {
         var windows: [UsageWindow] = []
         if let summary = root["usage"] as? [String: Any],
            let window = try row(id: "weekly", label: String(localized: "Weekly limit", bundle: .language),
@@ -156,8 +211,7 @@ enum KimiUsageParser {
                 windows.append(window)
             }
         }
-        guard !windows.isEmpty else { throw KimiProviderError.noLimits }
-        return Read(windows: windows, plan: plan(from: root))
+        return windows
     }
 
     /// One metered row. A row without a usable denominator is a bare count, which a percent ring

@@ -66,13 +66,27 @@ actor MiniMaxUsageProvider: UsageProviding {
         try retryPolicy.check()
         let raw = loadAPIKey()
         guard let pasted = OwnedAPIKey.headerSafe(raw) else { throw MiniMaxProviderError.notSignedIn }
-        // A pay-as-you-go `sk-api-` key is not a plan token: MiniMax will not meter it here, and
-        // reporting that as a rejected key would send the user to re-paste a perfectly good key.
-        guard let token = MiniMaxUsageParser.codingPlanToken(from: pasted) else {
+        let region = resolveRegion()
+        // A pay-as-you-go `sk-api-` key is not a plan token on the global hosts: MiniMax will not
+        // meter it there, and reporting that as a rejected key would send the user to re-paste a
+        // perfectly good key. China's Token Plan host has metered one, so there it is asked.
+        guard let token = MiniMaxUsageParser.codingPlanToken(from: pasted, region: region) else {
             throw MiniMaxProviderError.payAsYouGoKey
         }
+        guard MiniMaxUsageParser.isPayAsYouGo(token) else { return try await snapshot(token: token, region: region) }
+        do {
+            return try await snapshot(token: token, region: region)
+        } catch let error as MiniMaxProviderError {
+            switch error {
+            // The service was never reached, so nothing was learned about the key.
+            case .offline, .server: throw error
+            // China declined to meter it after all: still the wrong kind of key, not a dead one.
+            default: throw MiniMaxProviderError.payAsYouGoKey
+            }
+        }
+    }
 
-        let region = resolveRegion()
+    private func snapshot(token: String, region: MiniMaxRegion) async throws -> UsageSnapshot {
         var sawUnreadable = false
         var lastStatus = 0
         for url in region.remainsURLs {
@@ -180,15 +194,21 @@ enum MiniMaxUsageParser {
             ?? string(payload["plan_name"]) ?? string(payload["combo_title"]), windows: windows)
     }
 
-    /// Pay-as-you-go `sk-api-` keys cannot query plan remains. `sk-cp-` and any unrecognised
-    /// prefix still can, so only that one prefix is refused.
-    static func codingPlanToken(from apiKey: String?) -> String? {
+    /// Pay-as-you-go `sk-api-` keys cannot query plan remains on the global hosts. On China,
+    /// MiniMax's Token Plan endpoint has answered one with real remains, so it is kept there and
+    /// the request decides. `sk-cp-` and any unrecognised prefix are kept in both regions.
+    static func codingPlanToken(from apiKey: String?, region: MiniMaxRegion) -> String? {
         guard var raw = apiKey?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else { return nil }
         if raw.lowercased().hasPrefix("bearer ") {
             raw = String(raw.dropFirst(7)).trimmingCharacters(in: .whitespacesAndNewlines)
         }
-        guard !raw.isEmpty, !raw.lowercased().hasPrefix("sk-api-") else { return nil }
+        guard !raw.isEmpty else { return nil }
+        if region == .global, isPayAsYouGo(raw) { return nil }
         return raw
+    }
+
+    static func isPayAsYouGo(_ token: String) -> Bool {
+        token.lowercased().hasPrefix("sk-api-")
     }
 
     static func envelopeStatus(in data: Data) -> Int? {

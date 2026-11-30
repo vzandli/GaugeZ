@@ -96,7 +96,11 @@ actor ActivityReader {
             var state: ActivitySession.State
             if tempo == "blocked" || status == "waiting" { state = .waiting }
             else if tempo == "active" || status == "busy" { state = .working }
-            else if tempo == "idle" || status == "idle" { state = .idle }
+            // "shell": Claude is done and waiting for you, with a shell it started — a dev server,
+            // say — still running in the background. Left to the transcript, whose last word was
+            // the prompt it answered, a session like that read as working for as long as the
+            // server ran.
+            else if tempo == "idle" || status == "idle" || status == "shell" { state = .idle }
             else { state = .unknown }
             let project = URL(fileURLWithPath: cwd).lastPathComponent
             let statusMillis = (record["statusUpdatedAt"] as? NSNumber)?.doubleValue ?? (record["updatedAt"] as? NSNumber)?.doubleValue

@@ -24,6 +24,20 @@ struct ReleaseNote: Equatable {
 enum ReleaseNotes {
     static let all: [ReleaseNote] = [
         ReleaseNote(
+            version: "1.0.17",
+            headline: "Talk to Claude from beside the Dock.",
+            changes: [
+                .init("Meet Gaugedock",
+                      "A pill by the Dock for your Claude Code terminal sessions. See what Claude is doing, send it a message, and stop a turn. Switch it on in Settings → Gaugedock."),
+                .init("Answer without switching windows",
+                      "Claude's questions and permission prompts show up in the pill. Slash commands, the latest exchange, and pasted images too."),
+                .init("Kiro stops costing credits",
+                      "Checking your Kiro usage could spend real credits on newer versions. Not anymore."),
+                .init("Fresher readings",
+                      "OpenCode finds its new key, Kimi shows monthly limits, and MiniMax China accepts more keys.")
+            ]
+        ),
+        ReleaseNote(
             version: "1.0.16",
             headline: "Only the sessions you can see.",
             changes: [

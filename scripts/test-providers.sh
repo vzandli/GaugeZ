@@ -22,6 +22,9 @@ xcrun swiftc -parse-as-library -module-cache-path "$build_dir/module-cache" \
   GaugeZ/Providers/GitHubCopilotProvider.swift GaugeZ/Providers/AntigravityUsageProvider.swift \
   GaugeZ/Sessions/ActivityReader.swift GaugeZ/Sessions/AntigravityActivity.swift \
   GaugeZ/Sessions/SessionCompletionWatcher.swift GaugeZ/Sessions/ClaudeTranscript.swift \
+  GaugeZ/Sessions/ClaudeConversation.swift GaugeZ/Sessions/ClaudeLiveActivity.swift \
+  GaugeZ/Sessions/ClaudePendingQuestion.swift GaugeZ/Sessions/SlashCommand.swift \
+  GaugeZ/Sessions/SessionPlace.swift \
   GaugeZ/Credentials/ClaudeTokenRenewal.swift GaugeZ/Model/RefreshDeadline.swift \
   GaugeZ/App/ReleaseNotes.swift GaugeZ/App/AppLanguage.swift \
   Tests/ProviderRegressionTests.swift -o "$build_dir/provider-tests"

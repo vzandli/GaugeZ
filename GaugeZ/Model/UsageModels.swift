@@ -180,7 +180,7 @@ struct ProviderID: RawRepresentable, Hashable, Codable, Identifiable, Sendable, 
         case .antigravity: String(localized: "Reads the local Antigravity server, then Google quota with the saved sign-in, or derives model turns from local transcripts.", bundle: .language)
         case .glm: String(localized: "Reads Z.ai Coding Plan usage with a key held by Claude Code, ZCode, or OpenCode.", bundle: .language)
         case .grok: String(localized: "Reads Grok Build’s xAI account sign-in from ~/.grok/auth.json and asks its billing service for the allowance.", bundle: .language)
-        case .opencode: String(localized: "Reads OpenCode Go plan usage with the opencode-go key OpenCode stores on sign-in.", bundle: .language)
+        case .opencode: String(localized: "Reads OpenCode Go plan usage with the key OpenCode stores on sign-in.", bundle: .language)
         case .copilot: String(localized: "Reads Copilot quotas using GH_TOKEN or the GitHub CLI sign-in. Run gh auth login to connect.", bundle: .language)
         case .kimi: String(localized: "Reads Kimi Code usage with the sign-in the kimi CLI keeps in ~/.kimi-code.", bundle: .language)
         case .commandcode: String(localized: "Reads Command Code credits with the sign-in its CLI keeps in ~/.commandcode.", bundle: .language)

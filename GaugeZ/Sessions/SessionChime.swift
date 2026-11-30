@@ -78,7 +78,7 @@ enum SessionFocus {
     }
 
     /// The app a session runs inside, found by walking up its process ancestry (bounded).
-    static func owningApplication(of pid: pid_t) -> NSRunningApplication? {
+    nonisolated static func owningApplication(of pid: pid_t) -> NSRunningApplication? {
         var pid = pid
         var seen: Set<pid_t> = []
         for _ in 0..<16 {
