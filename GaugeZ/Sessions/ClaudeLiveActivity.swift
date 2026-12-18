@@ -30,7 +30,7 @@ struct ClaudeLiveActivity: Equatable {
         // A long turn with big records — screenshots, long files — can run
         // past the start of the tail; then what is in it is what there is:
         // the current tool still says itself; the tokens are left out.
-        let start = records.lastIndex(where: { isPrompt($0) })
+        let start = records.indices.last(where: { isPrompt(records, at: $0) })
         guard start != nil || !records.isEmpty else { return nil }
         let turn = records[((start ?? -1) + 1)...]
 
@@ -61,9 +61,16 @@ struct ClaudeLiveActivity: Equatable {
                                   startedAt: start.flatMap { date(records[$0]["timestamp"]) })
     }
 
-    private static func isPrompt(_ record: [String: Any]) -> Bool {
+    private static func isPrompt(_ records: [[String: Any]], at index: Int) -> Bool {
+        let record = records[index]
         guard record["type"] as? String == "user",
               let message = record["message"] as? [String: Any] else { return false }
+        // A skill's instructions and an image's note are user records too, written right behind
+        // the prompt or tool result they belong to: part of that turn, not a new one. Behind a
+        // finished reply the same kind of record does start one, as a stop hook does. First in
+        // the tail, what it belongs to is cut off, so it claims no start.
+        if record["isMeta"] as? Bool == true,
+           index == 0 || records[index - 1]["type"] as? String == "user" { return false }
         if message["content"] is String { return true }
         guard let blocks = message["content"] as? [[String: Any]] else { return false }
         return !blocks.contains { $0["type"] as? String == "tool_result" }
@@ -94,7 +101,10 @@ struct ClaudeLiveActivity: Equatable {
         case "TodoWrite": return "Updating the plan"
         default:
             // MCP tools arrive as mcp__server__tool_name.
-            let name = tool.split(separator: "_").last.map(String.init) ?? tool
+            // Server and tool names hold single underscores too, so split on the double one and
+            // keep any later "__" as part of the tool's own name.
+            let parts = tool.components(separatedBy: "__")
+            let name = parts.count > 2 && parts[0] == "mcp" ? parts.dropFirst(2).joined(separator: "__") : tool
             return "Using \(name)"
         }
     }

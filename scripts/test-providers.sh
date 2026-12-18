@@ -11,11 +11,11 @@ xcrun swiftc -parse-as-library -module-cache-path "$build_dir/module-cache" \
   GaugeZ/Providers/KimiUsageProvider.swift GaugeZ/Providers/CommandCodeUsageProvider.swift \
   GaugeZ/Providers/OllamaUsageProvider.swift GaugeZ/Providers/DevinUsageProvider.swift \
   GaugeZ/Providers/KiroUsageProvider.swift GaugeZ/Providers/MiniMaxUsageProvider.swift \
-  GaugeZ/Providers/GeminiUsageProvider.swift \
+  GaugeZ/Providers/GeminiUsageProvider.swift GaugeZ/Providers/DeepSeekUsageProvider.swift \
   GaugeZ/Credentials/ClaudeProfile.swift GaugeZ/Credentials/ClaudeKeychain.swift \
   GaugeZ/Credentials/KeychainSecret.swift GaugeZ/Credentials/CodexProfile.swift \
   GaugeZ/Credentials/ProviderSecretCache.swift GaugeZ/Credentials/AntigravityCredentials.swift \
-  GaugeZ/Credentials/GLMCredentials.swift \
+  GaugeZ/Credentials/GLMCredentials.swift GaugeZ/Credentials/CursorSafeStorage.swift \
   GaugeZ/Providers/ClaudeUsageProvider.swift GaugeZ/Providers/GLMUsageProvider.swift \
   GaugeZ/Providers/GrokUsageProvider.swift GaugeZ/Providers/CursorUsageProvider.swift \
   GaugeZ/Providers/CodexUsageProvider.swift GaugeZ/Providers/OpenCodeUsageProvider.swift \

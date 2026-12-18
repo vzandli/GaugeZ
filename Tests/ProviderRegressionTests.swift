@@ -62,6 +62,7 @@ struct ProviderRegressionTests {
         try await commandCodeNetworking(root: root, defaults: defaults)
         try ollamaParsing()
         try await ollamaNetworking(defaults: defaults)
+        try await deepseek(defaults: defaults)
         try devinParsing(root)
         try await devinNetworking(root: root, defaults: defaults)
         try await kiro(root, defaults)
@@ -120,6 +121,15 @@ struct ProviderRegressionTests {
         let thisTurn = ClaudeLiveActivity.read(tail: lines([["type": "user", "message": ["content": "first"]],
             reply(id: "old", tokens: 9_000, blocks: [["type": "text", "text": "before"]]), prompt, reply(id: "new", tokens: 10, blocks: [["type": "text", "text": "hi"]])]))
         try expect(thisTurn?.tokens == 10, "Only this turn's tokens count")
+        // A skill's instructions land as a user record behind the prompt; the turn began at the prompt.
+        let meta: [String: Any] = ["type": "user", "isMeta": true, "timestamp": "2026-09-01T10:05:00.000Z", "message": ["content": [["type": "text", "text": "skill body"]]]]
+        var stamped = prompt
+        stamped["timestamp"] = "2026-09-01T10:00:00.000Z"
+        let skilled = ClaudeLiveActivity.read(tail: lines([stamped, meta, reply(id: "k1", tokens: 25, blocks: [["type": "text", "text": "ok"]])]))
+        try expect(skilled?.startedAt == ISO8601DateFormatter().date(from: "2026-09-01T10:00:00Z") && skilled?.tokens == 25, "A skill's own record does not restart the turn")
+        let hooked = ClaudeLiveActivity.read(tail: lines([stamped, reply(id: "k1", tokens: 25, blocks: [["type": "text", "text": "ok"]]), meta,
+            reply(id: "k2", tokens: 7, blocks: [["type": "text", "text": "more"]])]))
+        try expect(hooked?.tokens == 7, "Behind a finished reply the same record starts a turn")
         var side = reply(id: "s1", tokens: 999, blocks: [["type": "tool_use", "name": "Grep", "input": ["pattern": "foo"]]])
         side["isSidechain"] = true
         let agent = ClaudeLiveActivity.read(tail: lines([prompt, reply(id: "m1", tokens: 5, blocks: [["type": "tool_use", "name": "Task", "input": ["description": "Explore the code"]]]), side]))
@@ -128,7 +138,9 @@ struct ProviderRegressionTests {
         try expect(cut?.doing == "Reading Notes.md" && cut?.tokens == 0 && cut?.startedAt == nil, "A turn that began before the tail still says what it is doing, with no count that could fall")
         try expect(ClaudeLiveActivity.read(tail: Data()) == nil, "An empty tail holds no turn")
         try expect(ClaudeLiveActivity.tokensText(980) == "↓ 980" && ClaudeLiveActivity.tokensText(2_340) == "↓ 2.3k", "Tokens read like the terminal")
-        try expect(ClaudeLiveActivity.describe(tool: "mcp__server__do_thing", input: [:]) == "Using thing"
+        try expect(ClaudeLiveActivity.describe(tool: "mcp__server__do_thing", input: [:]) == "Using do_thing"
+                   && ClaudeLiveActivity.describe(tool: "mcp__my_server__read__page", input: [:]) == "Using read__page"
+                   && ClaudeLiveActivity.describe(tool: "odd_tool", input: [:]) == "Using odd_tool"
                    && ClaudeLiveActivity.describe(tool: "WebFetch", input: ["url": "https://example.invalid/a"]) == "Fetching example.invalid", "MCP tools and fetches are summed up")
 
         // What the session waits on: a question with choices, or a tool wanting permission.
@@ -158,6 +170,12 @@ struct ProviderRegressionTests {
         let found = SlashCommand.available(cwd: repo.path)
         try expect(found.first { $0.name == "frontend:lint" }?.summary == "Lint the UI", "A repository's command is named by its path")
         try expect(found.first { $0.name == "notes" }?.summary == "Write release notes", "A skill is named by its front matter")
+        try Data("---\ndescription: >-\n  Check the build\n  and the tests\nargument-hint: none\n---\n".utf8).write(to: commands.appendingPathComponent("check.md"))
+        // 4096 bytes end inside the last "é": the front matter before it must still be read.
+        try Data(("---\ndescription: Wide\n---\n" + String(repeating: "a", count: 4096 - 27 - 1) + "ééé").utf8).write(to: commands.appendingPathComponent("wide.md"))
+        let folded = SlashCommand.available(cwd: repo.path)
+        try expect(folded.first { $0.name == "frontend:check" }?.summary == "Check the build and the tests", "A folded description is read as one line")
+        try expect(folded.first { $0.name == "frontend:wide" }?.summary == "Wide", "A read that ends inside a character keeps the description")
         try expect(found.contains { $0.name == "compact" }, "The built-ins are always there")
 
         // Where a session works: the repository above its folder, and the branch in HEAD.
@@ -586,6 +604,64 @@ struct ProviderRegressionTests {
         catch OllamaProviderError.noKey { checks += 1 }
         try expect(FixtureProtocol.requests.count == count, "No Ollama request without a key")
         try expect(OllamaProviderError.noKey.providerHealth == .signedOut(OllamaProviderError.noKey.errorDescription!), "A missing key reads as signed out")
+    }
+
+    // MARK: - DeepSeek
+
+    static func deepseek(defaults: UserDefaults) async throws {
+        let both = Data(#"{"is_available":true,"balance_infos":[{"currency":"USD","total_balance":"0.00","granted_balance":"0.00","topped_up_balance":"0.00"},{"currency":"CNY","total_balance":"110.50","granted_balance":"10.50","topped_up_balance":"100.00"}]}"#.utf8)
+        let balance = try DeepSeekBalanceParser.balance(from: both)
+        try expect(balance == DeepSeekBalance(currency: "CNY", total: 110.5, isAvailable: true) && balance.formatted == "¥110.50", "The funded wallet is read, whichever is listed first")
+        for json in ["{}", #"{"balance_infos":[]}"#, #"{"balance_infos":[{"currency":"USD"}]}"#, #"{"balance_infos":[{"currency":"USD","total_balance":"lots"}]}"#, "not json"] {
+            try rejects({ _ = try DeepSeekBalanceParser.balance(from: Data(json.utf8)) }, "Missing or invalid DeepSeek data is not a balance: \(json)")
+        }
+
+        defaults.removeObject(forKey: DeepSeekBalanceLedger.defaultsKey)
+        let ledger = DeepSeekBalanceLedger(defaults: defaults)
+        func usd(_ total: Double, available: Bool = true) -> DeepSeekBalance { DeepSeekBalance(currency: "USD", total: total, isAvailable: available) }
+        try expect(ledger.usedPercent(for: usd(20), account: "a") == 0, "The first balance seen is a full allowance")
+        try expect(ledger.usedPercent(for: usd(15), account: "a") == 25, "Spending is measured against the balance at the last top-up")
+        try expect(ledger.usedPercent(for: usd(40), account: "a") == 0 && ledger.usedPercent(for: usd(10), account: "a") == 75, "A top-up raises the mark")
+        try expect(ledger.usedPercent(for: usd(10), account: "a") == 75, "The same balance read again is not a top-up")
+        try expect(ledger.usedPercent(for: usd(30), account: "a") == 0 && ledger.usedPercent(for: usd(15), account: "a") == 50, "A top-up smaller than the last one still refills the ring")
+        try expect(ledger.usedPercent(for: usd(5), account: "b") == 0, "Another key starts over")
+        try expect(ledger.usedPercent(for: usd(0), account: "b") == 100 && ledger.usedPercent(for: usd(5, available: false), account: "b") == 100, "Nothing to spend is a full ring")
+        try expect(DeepSeekBalanceLedger.fingerprint(of: "sk-fixture").count == 16 && !DeepSeekBalanceLedger.fingerprint(of: "sk-fixture").contains("fixture"), "Only a hash of the key is kept")
+
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [FixtureProtocol.self]
+        let session = URLSession(configuration: configuration)
+        defer { session.invalidateAndCancel() }
+        let policy = ProviderRetryPolicy(provider: .deepseek, defaults: defaults)
+        policy.reset()
+        defaults.removeObject(forKey: DeepSeekBalanceLedger.defaultsKey)
+        let provider = DeepSeekUsageProvider(session: session, retryPolicy: policy, loadKey: { "deepseek-fixture" }, ledger: ledger)
+
+        FixtureProtocol.requests = []
+        FixtureProtocol.responses = [(200, #"{"is_available":true,"balance_infos":[{"currency":"USD","total_balance":"8.00"}]}"#),
+                                     (200, #"{"is_available":true,"balance_infos":[{"currency":"USD","total_balance":"6.00"}]}"#)]
+        _ = try await provider.fetchSnapshot()
+        let snapshot = try await provider.fetchSnapshot()
+        try expect(snapshot.provider == .deepseek && snapshot.remainingPercent == 75 && snapshot.windows.first?.label.contains("$6.00") == true, "DeepSeek snapshot")
+        let request = FixtureProtocol.requests.last!
+        try expect(request.url == DeepSeekBalanceParser.endpoint && request.httpMethod == "GET"
+                   && request.value(forHTTPHeaderField: "Authorization") == "Bearer deepseek-fixture", "Official balance route with the owned key")
+
+        FixtureProtocol.responses = [(401, "{}")]
+        do { _ = try await provider.fetchSnapshot(); throw Failure(description: "Expected DeepSeek 401") }
+        catch DeepSeekProviderError.unauthorized { checks += 1 }
+
+        FixtureProtocol.responses = [(429, "{}")]
+        do { _ = try await provider.fetchSnapshot(); throw Failure(description: "Expected DeepSeek throttle") }
+        catch is ProviderRetryError { checks += 1 }
+        policy.reset()
+
+        let count = FixtureProtocol.requests.count
+        let keyless = DeepSeekUsageProvider(session: session, retryPolicy: policy, loadKey: { nil }, ledger: ledger)
+        do { _ = try await keyless.fetchSnapshot(); throw Failure(description: "Expected missing DeepSeek key") }
+        catch DeepSeekProviderError.noKey { checks += 1 }
+        try expect(FixtureProtocol.requests.count == count, "No DeepSeek request without a key")
+        try expect(OwnedAPIKey.key(for: .deepseek)?.environmentKey == "DEEPSEEK_API_KEY" && ProviderID.deepseek.needsSetup && ProviderID(rawValue: "deepseek") == .deepseek, "DeepSeek is set up with a pasted key")
     }
 
 // Splice into Tests/ProviderRegressionTests.swift (inside the struct), and add to main():
@@ -1274,6 +1350,23 @@ struct ProviderRegressionTests {
         try expect(cursor.userID == "workos|fixture" && cursor.appVersion == "CLI", "Cursor CLI works with no editor")
         try expect(cursor.cookieValue.contains("%3A%3A"), "Cursor cookie pairs account and JWT")
         try rejects({ _ = try CursorLocalSession.loadAgent(token: token, config: config, now: .distantFuture) }, "Expired CLI token rejected")
+        // Recent editors seal the token; it opens under the Keychain password, and only then.
+        let sealed = "cursor-safe-storage:v1:djEw2Igdh4wJOl2iD9B7l54kX1wyZOzRRjtKCkWdKvkKaH2790jkVo9x9H8SLOQar3BSiFXrsyjBrew5aXDUlmMCHPJ+y3gYG7hwE9ZPvKKR5Eg="
+        let opened = try CursorSafeStorage.accessToken(from: sealed, password: { Data("fixture-pass".utf8) })
+        try expect(opened == "header.eyJzdWIiOiJzZWFsZWQtdXNlciIsImV4cCI6NDEwMjQ0NDgwMH0=.signature"
+                   && (try CursorLocalSession.claims(fromJWT: opened))["sub"] as? String == "sealed-user", "A sealed Cursor token opens to its JWT")
+        try expect(try CursorSafeStorage.accessToken(from: " plain.jwt.value\n", password: { throw Failure(description: "No password for a plain token") }) == "plain.jwt.value", "A plain token passes through without the Keychain")
+        try rejects({ _ = try CursorSafeStorage.accessToken(from: sealed, password: { Data("wrong".utf8) }) }, "A wrong password is not a token")
+        try rejects({ _ = try CursorSafeStorage.accessToken(from: "cursor-safe-storage:v2:abcd", password: { Data("fixture-pass".utf8) }) }, "An unknown envelope is never sent as a cookie")
+        do { _ = try CursorSafeStorage.accessToken(from: sealed, password: { throw SecretError.denied("Cursor") }); throw Failure(description: "Expected Keychain refusal") }
+        catch SecretError.denied { checks += 1 }
+        // cursor-agent's newer home, used when the Keychain has nothing.
+        let grokAuth = root.appendingPathComponent("grok-auth.json")
+        try Data(#"{"cursor::session":{"key":"\#(token)","user_id":"google-oauth2|user_fixture","email":null},"xai::session":{"key":"other"}}"#.utf8).write(to: grokAuth)
+        let viaFile = try CursorLocalSession.load(editorStore: root.appendingPathComponent("missing-db"), agentConfig: config, grokAuth: grokAuth, agentToken: { throw SecretError.missing("Cursor CLI") })
+        try expect(viaFile.userID == "google-oauth2|user_fixture" && viaFile.accessToken == token, "cursor-agent's auth file stands in for the Keychain")
+        do { _ = try CursorLocalSession.load(editorStore: root.appendingPathComponent("missing-db"), agentConfig: config, grokAuth: root.appendingPathComponent("no-file"), agentToken: { throw SecretError.denied("Cursor CLI") }); throw Failure(description: "Expected the Keychain refusal to stand") }
+        catch SecretError.denied { checks += 1 }
         let team = try CursorUsageParser.snapshot(fromSummary: Data(#"{"membershipType":"enterprise","individualUsage":{"overall":{"enabled":true,"used":6907,"limit":45000}},"teamUsage":{"onDemand":{"enabled":true,"used":0,"limit":1000000}}}"#.utf8), account: nil, membership: nil, source: "fixture")
         try expect(team.windows.map(\.id) == ["cursor-overall", "cursor-team-on-demand"], "Enterprise individual and shared budgets retained")
         try expect(abs(team.windows[0].usedPercent - 6907.0 / 45000 * 100) < 0.0001, "Enterprise ratio preserved")
@@ -1456,6 +1549,12 @@ struct ProviderRegressionTests {
         let data = try ClaudeKeychain.read(match, interactive: false)
         try expect(!prompted && rescuedService == "Claude Code-credentials" && data == Data("rescued".utf8),
                    "A refused background read is rescued through the security tool")
+        // An item its own app wrote (Cursor Safe Storage) is never asked for through `security`.
+        rescuedService = nil
+        let ownItem = ClaudeKeychain.Match(modifiedAt: nil, persistentRef: Data([2]), service: "Cursor Safe Storage", account: "Cursor Key")
+        do { _ = try ClaudeKeychain.read(ownItem, interactive: false, allowRescue: false); throw Failure(description: "Expected a quiet refusal") }
+        catch ClaudeProviderError.keychainDenied { checks += 1 }
+        try expect(!prompted && rescuedService == nil, "A refused read of an app's own item raises nothing")
         KeychainSecret.rescueForTesting = { _, _ in nil }
         try rejects({ _ = try ClaudeKeychain.read(match, interactive: false) }, "A refused read without rescue stays a denial")
     }

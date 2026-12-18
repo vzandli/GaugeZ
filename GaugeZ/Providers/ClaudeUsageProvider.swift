@@ -358,7 +358,8 @@ enum ClaudeDesktopCredentialReader {
         )
     }
 
-    private static func decrypt(encryptedData: Data, password: Data) throws -> Data {
+    /// Chromium OSCrypt `v10`, shared with Cursor's sealed token.
+    static func decrypt(encryptedData: Data, password: Data) throws -> Data {
         guard encryptedData.count > 3 else {
             throw ClaudeProviderError.malformedCredential
         }

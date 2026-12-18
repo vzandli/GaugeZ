@@ -11817,6 +11817,143 @@
         }
       }
     },
+    "Balance · %@ left" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الرصيد · المتبقي %@"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ব্যালেন্স · %@ বাকি"
+          }
+        },
+        "bs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saldo · preostalo %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guthaben · %@ übrig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balance · %@ left"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saldo · quedan %@"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balanse · %@ ang natitira"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solde · %@ restants"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बैलेंस · %@ शेष"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saldo · %@ rimanenti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "残高 · 残り%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잔액 · %@ 남음"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शिल्लक · %@ बाकी"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saldo · restam %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Баланс · осталось %@"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "இருப்பு · %@ மீதம்"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "బ్యాలెన్స్ · %@ మిగిలి ఉంది"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bakiye · %@ kaldı"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بیلنس · %@ باقی"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Số dư · còn %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "余额 · 剩余 %@"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "餘額 · 尚餘 %@"
+          }
+        }
+      }
+    },
     "Black" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -24009,6 +24146,828 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "日期和剩餘時間"
+          }
+        }
+      }
+    },
+    "DeepSeek could not be reached: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذر الوصول إلى DeepSeek: %@"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek-তে সংযোগ করা যায়নি: %@"
+          }
+        },
+        "bs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nije moguće pristupiti servisu DeepSeek: %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek konnte nicht erreicht werden: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek could not be reached: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo establecer conexión con DeepSeek: %@"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindi maabot ang DeepSeek: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de joindre DeepSeek : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek से संपर्क नहीं हो सका: %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile raggiungere DeepSeek: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeekに接続できませんでした: %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek에 연결할 수 없습니다: %@"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek शी संपर्क होऊ शकला नाही: %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível conectar ao DeepSeek: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось связаться с DeepSeek: %@"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek-ஐ அணுக முடியவில்லை: %@"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeekని చేరుకోలేకపోయాము: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek'e ulaşılamadı: %@"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek تک رسائی نہیں ہو سکی: %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể kết nối với DeepSeek: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法连接到 DeepSeek：%@"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法連線至 DeepSeek：%@"
+          }
+        }
+      }
+    },
+    "DeepSeek rejected the API key. Add a new one in Settings." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رفض DeepSeek مفتاح API. أضف مفتاحًا جديدًا في الإعدادات."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek API কী প্রত্যাখ্যান করেছে। সেটিংসে একটি নতুন কী যোগ করুন।"
+          }
+        },
+        "bs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek je odbio API ključ. Dodajte novi u Postavkama."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek hat den API-Schlüssel abgelehnt. Fügen Sie in den Einstellungen einen neuen hinzu."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek rejected the API key. Add a new one in Settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek rechazó la clave de API. Añade una nueva en Ajustes."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tinanggihan ng DeepSeek ang API key. Magdagdag ng bago sa Mga Setting."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek a rejeté la clé API. Ajoutez-en une nouvelle dans les Réglages."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek ने API कुंजी अस्वीकार कर दी। सेटिंग्ज़ में नई कुंजी जोड़ें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek ha rifiutato la chiave API. Aggiungine una nuova nelle Impostazioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeekがAPIキーを拒否しました。設定で新しいキーを追加してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek이 API 키를 거부했습니다. 설정에서 새 키를 추가하십시오."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek ने API की नाकारली. सेटिंग्जमध्ये नवीन की जोडा."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O DeepSeek rejeitou a chave de API. Adicione uma nova nos Ajustes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek отклонил ключ API. Добавьте новый в настройках."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek API விசையை நிராகரித்தது. அமைப்புகளில் புதிய ஒன்றைச் சேர்க்கவும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek API కీని తిరస్కరించింది. సెట్టింగ్‌లలో కొత్తదాన్ని జోడించండి."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek API anahtarını reddetti. Ayarlar'da yeni bir anahtar ekleyin."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek نے API کلید مسترد کر دی۔ ترتیبات میں نئی کلید شامل کریں۔"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek đã từ chối khóa API. Hãy thêm khóa mới trong Cài đặt."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek 拒绝了该 API 密钥。请在设置中添加新密钥。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek 拒絕了該 API 金鑰。請在設定中加入新金鑰。"
+          }
+        }
+      }
+    },
+    "DeepSeek returned a server error (%lld)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أرجع DeepSeek خطأ في الخادم (%lld)."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek একটি সার্ভার ত্রুটি (%lld) প্রদান করেছে।"
+          }
+        },
+        "bs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek je vratio grešku servera (%lld)."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek hat einen Serverfehler zurückgegeben (%lld)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek returned a server error (%lld)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek devolvió un error de servidor (%lld)."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nagbalik ang DeepSeek ng server error (%lld)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek a renvoyé une erreur de serveur (%lld)."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek ने सर्वर त्रुटि (%lld) लौटाई।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek ha restituito un errore del server (%lld)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeekからサーバーエラーが返されました（%lld）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek에서 서버 오류를 반환했습니다(%lld)."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek ने सर्व्हर त्रुटी (%lld) दिली."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O DeepSeek retornou um erro de servidor (%lld)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek вернул ошибку сервера (%lld)."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek சேவையகப் பிழையை வழங்கியது (%lld)."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek సర్వర్ లోపాన్ని అందించింది (%lld)."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek bir sunucu hatası döndürdü (%lld)."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek نے سرور کی خرابی واپس کی (%lld)۔"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek đã trả về lỗi máy chủ (%lld)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek 返回了服务器错误 (%lld)。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek 傳回伺服器錯誤 (%lld)。"
+          }
+        }
+      }
+    },
+    "DeepSeek returned an unexpected response (%lld)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أرجع DeepSeek استجابة غير متوقعة (%lld)."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek অপ্রত্যাশিত প্রতিক্রিয়া দিয়েছে (%lld)।"
+          }
+        },
+        "bs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek je vratio neočekivan odgovor (%lld)."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek hat eine unerwartete Antwort zurückgegeben (%lld)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek returned an unexpected response (%lld)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek devolvió una respuesta inesperada (%lld)."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nagbalik ang DeepSeek ng hindi inaasahang tugon (%lld)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek a renvoyé une réponse inattendue (%lld)."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek ने अप्रत्याशित प्रतिक्रिया दी (%lld)।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek ha restituito una risposta imprevista (%lld)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeekから予期しない応答が返されました（%lld）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek에서 예기치 않은 응답을 반환했습니다(%lld)."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek ने अनपेक्षित प्रतिसाद दिला (%lld)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O DeepSeek retornou uma resposta inesperada (%lld)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek вернул непредвиденный ответ (%lld)."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek எதிர்பாராத பதிலை வழங்கியது (%lld)."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek ఊహించని ప్రతిస్పందనను ఇచ్చింది (%lld)."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek beklenmeyen bir yanıt döndürdü (%lld)."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek نے غیر متوقع رسپانس دیا (%lld)۔"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek đã trả về phản hồi không mong đợi (%lld)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek 返回了异常响应 (%lld)。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek 傳回非預期的回應 (%lld)。"
+          }
+        }
+      }
+    },
+    "DeepSeek returned an unsupported usage response." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أرجع DeepSeek استجابة استخدام غير مدعومة."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek অসমর্থিত ব্যবহার প্রতিক্রিয়া দিয়েছে।"
+          }
+        },
+        "bs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek je vratio nepodržan odgovor o korištenju."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek hat eine nicht unterstützte Nutzungsantwort zurückgegeben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek returned an unsupported usage response."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek devolvió una respuesta de uso no admitida."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nagbalik ang DeepSeek ng hindi sinusuportahang tugon sa paggamit."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek a renvoyé une réponse d’utilisation non prise en charge."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek ने असमर्थित उपयोग प्रतिक्रिया दी।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek ha restituito una risposta di utilizzo non supportata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeekからサポートされていない使用状況の応答が返されました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek에서 지원되지 않는 사용량 응답을 반환했습니다."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek ने असमर्थित वापर प्रतिसाद दिला."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O DeepSeek retornou uma resposta de uso não suportada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek вернул неподдерживаемый ответ об использовании."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek ஆதரிக்கப்படாத பயன்பாட்டுப் பதிலை வழங்கியது."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek మద్దతు లేని వినియోగ ప్రతిస్పందనను ఇచ్చింది."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek desteklenmeyen bir kullanım yanıtı döndürdü."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek نے غیر معاون استعمال رسپانس دیا۔"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek đã trả về phản hồi mức sử dụng không được hỗ trợ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek 返回了不支持的用量响应。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek 傳回不受支援的用量回應。"
+          }
+        }
+      }
+    },
+    "DeepSeek unavailable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek غير متوفر"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek অনুপলব্ধ"
+          }
+        },
+        "bs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek nije dostupan"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek nicht verfügbar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek unavailable"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek no disponible"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindi available ang DeepSeek"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek indisponible"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek अनुपलब्ध"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek non disponibile"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeekは利用できません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek을 사용할 수 없음"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek अनुपलब्ध"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek indisponível"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek недоступен"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek கிடைக்கவில்லை"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek అందుబాటులో లేదు"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek kullanılamıyor"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek دستیاب نہیں ہے"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek không khả dụng"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek 不可用"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek 無法使用"
           }
         }
       }
@@ -45242,6 +46201,143 @@
         }
       }
     },
+    "No DeepSeek API key. Add one in Settings, or export DEEPSEEK_API_KEY." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يوجد مفتاح DeepSeek API. أضف واحدًا في الإعدادات، أو صدّر DEEPSEEK_API_KEY."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "কোনো DeepSeek API কী নেই। সেটিংসে একটি যোগ করুন, বা DEEPSEEK_API_KEY এক্সপোর্ট করুন।"
+          }
+        },
+        "bs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nema DeepSeek API ključa. Dodajte ga u Postavkama ili izvezite DEEPSEEK_API_KEY."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein DeepSeek-API-Schlüssel. Fügen Sie einen in den Einstellungen hinzu oder exportieren Sie DEEPSEEK_API_KEY."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No DeepSeek API key. Add one in Settings, or export DEEPSEEK_API_KEY."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay clave de API de DeepSeek. Añade una en Ajustes o exporta DEEPSEEK_API_KEY."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Walang DeepSeek API key. Magdagdag ng isa sa Mga Setting, o i-export ang DEEPSEEK_API_KEY."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune clé API DeepSeek. Ajoutez-en une dans les Réglages ou exportez DEEPSEEK_API_KEY."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई DeepSeek API कुंजी नहीं है। सेटिंग्ज़ में एक जोड़ें, या DEEPSEEK_API_KEY एक्सपोर्ट करें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna chiave API di DeepSeek. Aggiungine una nelle Impostazioni o esporta DEEPSEEK_API_KEY."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek APIキーがありません。設定で追加するか、DEEPSEEK_API_KEYをexportしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek API 키가 없습니다. 설정에서 추가하거나 DEEPSEEK_API_KEY를 export하십시오."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek API की नाही. सेटिंग्जमध्ये एक जोडा, किंवा DEEPSEEK_API_KEY एक्सपोर्ट करा."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma chave de API do DeepSeek. Adicione uma nos Ajustes ou exporte DEEPSEEK_API_KEY."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет ключа API DeepSeek. Добавьте его в настройках или экспортируйте DEEPSEEK_API_KEY."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek API விசை இல்லை. அமைப்புகளில் ஒன்றைச் சேர்க்கவும், அல்லது DEEPSEEK_API_KEY ஐ ஏற்றுமதி செய்யவும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek API కీ లేదు. సెట్టింగ్‌లలో ఒకదాన్ని జోడించండి, లేదా DEEPSEEK_API_KEY ఎక్స్‌పోర్ట్ చేయండి."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek API anahtarı yok. Ayarlar'da bir tane ekleyin veya DEEPSEEK_API_KEY tanımlayın."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کوئی DeepSeek API کلید نہیں ہے۔ ترتیبات میں ایک شامل کریں، یا DEEPSEEK_API_KEY ایکسپورٹ کریں۔"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có khóa API DeepSeek. Hãy thêm một khóa trong Cài đặt, hoặc export DEEPSEEK_API_KEY."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有 DeepSeek API 密钥。请在设置中添加，或导出 DEEPSEEK_API_KEY。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有 DeepSeek API 金鑰。請在設定中加入，或匯出 DEEPSEEK_API_KEY。"
+          }
+        }
+      }
+    },
     "No Gemini CLI, OpenCode, or Hermes logs found." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -58801,6 +59897,143 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "讀取本機 Antigravity 伺服器，再使用已儲存的登入資訊讀取 Google 配額，或從本機記錄推斷模型對話輪次。"
+          }
+        }
+      }
+    },
+    "Reads your DeepSeek balance with an API key you add in Settings, or DEEPSEEK_API_KEY." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يقرأ رصيد DeepSeek بمفتاح API تضيفه في الإعدادات، أو عبر DEEPSEEK_API_KEY."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সেটিংসে যোগ করা API কী বা DEEPSEEK_API_KEY দিয়ে আপনার DeepSeek ব্যালেন্স পড়ে।"
+          }
+        },
+        "bs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Čita vaš DeepSeek saldo pomoću API ključa koji dodate u Postavkama ili DEEPSEEK_API_KEY."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liest Ihr DeepSeek-Guthaben mit einem API-Schlüssel aus den Einstellungen oder mit DEEPSEEK_API_KEY."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reads your DeepSeek balance with an API key you add in Settings, or DEEPSEEK_API_KEY."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lee tu saldo de DeepSeek con una clave de API que añades en Ajustes, o con DEEPSEEK_API_KEY."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Binabasa ang iyong balanse sa DeepSeek gamit ang API key na idinagdag mo sa Mga Setting, o ang DEEPSEEK_API_KEY."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lit votre solde DeepSeek avec une clé API ajoutée dans les Réglages, ou avec DEEPSEEK_API_KEY."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेटिंग्ज़ में जोड़ी गई API कुंजी या DEEPSEEK_API_KEY से आपका DeepSeek बैलेंस पढ़ता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legge il saldo DeepSeek con una chiave API aggiunta nelle Impostazioni, o con DEEPSEEK_API_KEY."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定で追加したAPIキー、またはDEEPSEEK_API_KEYでDeepSeekの残高を読み取ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정에서 추가한 API 키 또는 DEEPSEEK_API_KEY로 DeepSeek 잔액을 읽습니다."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेटिंग्जमध्ये जोडलेल्या API की किंवा DEEPSEEK_API_KEY ने तुमची DeepSeek शिल्लक वाचते."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lê seu saldo do DeepSeek com uma chave de API adicionada nos Ajustes, ou com DEEPSEEK_API_KEY."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читает баланс DeepSeek с помощью API-ключа, добавленного в Настройках, или DEEPSEEK_API_KEY."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "அமைப்புகளில் நீங்கள் சேர்க்கும் API விசை அல்லது DEEPSEEK_API_KEY மூலம் உங்கள் DeepSeek இருப்பைப் படிக்கிறது."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "సెట్టింగ్‌లలో మీరు జోడించే API కీ లేదా DEEPSEEK_API_KEY తో మీ DeepSeek బ్యాలెన్స్‌ను చదువుతుంది."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeepSeek bakiyenizi Ayarlar'da eklediğiniz bir API anahtarıyla veya DEEPSEEK_API_KEY ile okur."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ترتیبات میں شامل کی گئی API کلید یا DEEPSEEK_API_KEY سے آپ کا DeepSeek بیلنس پڑھتا ہے۔"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đọc số dư DeepSeek bằng khóa API bạn thêm trong Cài đặt, hoặc DEEPSEEK_API_KEY."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用你在设置中添加的 API 密钥或 DEEPSEEK_API_KEY 读取 DeepSeek 余额。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用你在設定中加入的 API 密鑰或 DEEPSEEK_API_KEY 讀取 DeepSeek 餘額。"
           }
         }
       }

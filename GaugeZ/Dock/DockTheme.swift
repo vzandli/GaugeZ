@@ -40,7 +40,10 @@ enum DockTheme: String, CaseIterable, Identifiable {
             shape.fill(LinearGradient(colors: [Color.black.opacity(0.92), Color.black.opacity(0.55)],
                                       startPoint: .leading, endPoint: .trailing))
         case .dock:
-            shape.fill(Color.black.opacity(0.22))
+            // 0.22 read closest to the real Dock, but the Dock carries no text and the pill does:
+            // over a white window the glass came out nearly white and the white ink on it all but
+            // vanished. 0.60 keeps it dark glass over a light desktop.
+            shape.fill(Color.black.opacity(0.60))
         case .black:
             shape.fill(Color.black)
         case .white:

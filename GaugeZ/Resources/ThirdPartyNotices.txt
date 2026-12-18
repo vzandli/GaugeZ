@@ -1,4 +1,4 @@
-Claude transcript activity handling, Codex turn detection, usage pace and the Claude daily pace, the full-screen app check, the GitHub Copilot, GLM, Kimi, Command Code, Devin, Kiro, Ollama, MiniMax and Gemini API rings, the Grok, Copilot, Kimi, Command Code, Devin, Ollama and MiniMax logos, and terminal tab focus on session click are adapted from Codenotch.
+Claude transcript activity handling, Codex turn detection, usage pace and the Claude daily pace, the full-screen app check, the GitHub Copilot, GLM, Kimi, Command Code, Devin, Kiro, Ollama, MiniMax, DeepSeek and Gemini API rings, opening Cursor's sealed sign-in token, the Grok, Copilot, Kimi, Command Code, Devin, Ollama, MiniMax and DeepSeek logos, and terminal tab focus on session click are adapted from Codenotch.
 
 MIT License
 
@@ -23,7 +23,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-The Kimi, Command Code, Ollama and MiniMax logos come to Codenotch from LobeHub's Lobe Icons.
+The Kimi, Command Code, Ollama, MiniMax and DeepSeek logos come to Codenotch from LobeHub's Lobe Icons.
 
 MIT License
 

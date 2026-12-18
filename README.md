@@ -8,7 +8,7 @@
 
 A native macOS edge rail showing remaining quota for Claude, Codex, Cursor, Antigravity,
 GLM, Grok Build, OpenCode, GitHub Copilot, Kimi, Command Code, Devin, Kiro, Ollama, MiniMax,
-and the Gemini API.
+DeepSeek, and the Gemini API.
 
 [![macOS 14+](https://img.shields.io/badge/macOS-14%2B-000000?logo=apple&logoColor=white)](#requirements)
 [![Swift](https://img.shields.io/badge/Swift-SwiftUI%20%2B%20AppKit-F05138?logo=swift&logoColor=white)](#building)
@@ -65,7 +65,7 @@ rail on the edge of your screen. Hover to expand it, read the rings, get back to
 | --- | --- |
 | **Claude** | Claude desktop usage log, or the Claude Code sign-in in the Keychain |
 | **Codex** | The bundled app-server or `codex` CLI; falls back to the CLI's ChatGPT sign-in |
-| **Cursor** | Editor sign-in or the `cursor-agent` token; individual, team, and enterprise plans |
+| **Cursor** | Editor sign-in (sealed or plain) or the `cursor-agent` login; individual, team, and enterprise plans |
 | **Antigravity** | Local language server, then the Google quota endpoint with the saved sign-in |
 | **GLM** | Z.ai Coding Plan usage via a key held by Claude Code, ZCode, or OpenCode |
 | **Grok Build** | The xAI sign-in in `~/.grok/auth.json`, via its billing service |
@@ -77,6 +77,7 @@ rail on the edge of your screen. Hover to expand it, read the rings, get back to
 | **Kiro** | Monthly credits as `kiro-cli` reports them |
 | **Ollama** | Ollama cloud usage with an API key you paste in Settings, or `OLLAMA_API_KEY` |
 | **MiniMax** | Coding Plan usage with a key you paste in Settings |
+| **DeepSeek** | Account balance with an API key you paste in Settings, or `DEEPSEEK_API_KEY`, measured against the balance at your last top-up |
 | **Gemini API** | Tokens counted from local Gemini CLI, OpenCode, and Hermes logs against a monthly budget you set |
 
 Providers are independent. A failure in one never affects another, and each can be
@@ -97,7 +98,7 @@ GaugeZ is a local companion. It talks only to the providers you enable, using th
 their apps already hold.
 
 - Borrowed tokens are never written to disk or logged. The only secrets GaugeZ stores are
-  API keys you paste yourself (Ollama, MiniMax), kept in your login Keychain and deleted
+  API keys you paste yourself (Ollama, MiniMax, DeepSeek), kept in your login Keychain and deleted
   when you remove them.
 - Keychain items are cached in memory and
   re-read only when they change or you retry.
@@ -189,7 +190,7 @@ guessed number when the upstream format changes.
 ## Thanks
 
 Claude transcript activity handling, Codex turn detection, usage pace, the full-screen check,
-the GitHub Copilot, GLM, Kimi, Command Code, Devin, Kiro, Ollama, MiniMax, and Gemini API rings,
+the GitHub Copilot, GLM, Kimi, Command Code, Devin, Kiro, Ollama, MiniMax, DeepSeek, and Gemini API rings,
 several provider logos, terminal tab focus on session click, and Gaugedock (from Codedock) are
 adapted from Codenotch
 (MIT); see [Third-party notices](GaugeZ/Resources/ThirdPartyNotices.txt).

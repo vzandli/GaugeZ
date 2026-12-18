@@ -3,7 +3,7 @@ import Foundation
 /// A rail entry identifies a provider and, for Claude Code, an isolated profile.
 /// The original string IDs remain unchanged so existing preferences and caches migrate.
 struct ProviderID: RawRepresentable, Hashable, Codable, Identifiable, Sendable, CaseIterable {
-    enum Kind: String, Sendable { case claude, cursor, codex, antigravity, glm, grok, opencode, copilot, kimi, commandcode, devin, kiro, ollama, minimax, gemini }
+    enum Kind: String, Sendable { case claude, cursor, codex, antigravity, glm, grok, opencode, copilot, kimi, commandcode, devin, kiro, ollama, minimax, gemini, deepseek }
     let kind: Kind
     let profileSlug: String?
 
@@ -27,8 +27,9 @@ struct ProviderID: RawRepresentable, Hashable, Codable, Identifiable, Sendable, 
     static let ollama = Self(kind: .ollama)
     static let minimax = Self(kind: .minimax)
     static let gemini = Self(kind: .gemini)
+    static let deepseek = Self(kind: .deepseek)
     static let allCases: [Self] = [.claude, .cursor, .codex, .antigravity, .glm, .grok, .opencode, .copilot,
-                                   .kimi, .commandcode, .devin, .kiro, .ollama, .minimax, .gemini]
+                                   .kimi, .commandcode, .devin, .kiro, .ollama, .minimax, .gemini, .deepseek]
 
     init?(rawValue: String) {
         if let kind = Kind(rawValue: rawValue) {
@@ -49,7 +50,7 @@ struct ProviderID: RawRepresentable, Hashable, Codable, Identifiable, Sendable, 
     var supportsActivity: Bool {
         switch kind {
         case .claude, .cursor, .grok, .codex, .antigravity: true
-        case .glm, .opencode, .copilot, .kimi, .commandcode, .devin, .kiro, .ollama, .minimax, .gemini: false
+        case .glm, .opencode, .copilot, .kimi, .commandcode, .devin, .kiro, .ollama, .minimax, .gemini, .deepseek: false
         }
     }
 
@@ -58,7 +59,7 @@ struct ProviderID: RawRepresentable, Hashable, Codable, Identifiable, Sendable, 
     var activityIsInferred: Bool { kind == .codex || kind == .antigravity }
 
     /// Providers GaugeZ cannot read without something from the user: a pasted key or a budget.
-    var needsSetup: Bool { kind == .ollama || kind == .minimax || kind == .gemini }
+    var needsSetup: Bool { kind == .ollama || kind == .minimax || kind == .gemini || kind == .deepseek }
 
     /// Providers without a bundled logo asset draw an SF Symbol instead.
     var usesSymbolLogo: Bool { kind == .glm || kind == .opencode || kind == .kiro || kind == .gemini }
@@ -101,6 +102,7 @@ struct ProviderID: RawRepresentable, Hashable, Codable, Identifiable, Sendable, 
         case .ollama: "Ollama"
         case .minimax: "MiniMax"
         case .gemini: "Gemini API"
+        case .deepseek: "DeepSeek"
         }
     }
 
@@ -121,6 +123,7 @@ struct ProviderID: RawRepresentable, Hashable, Codable, Identifiable, Sendable, 
         case .ollama: "o.circle.fill"
         case .minimax: "m.circle.fill"
         case .gemini: "sparkle"
+        case .deepseek: "d.square.fill"
         }
     }
 
@@ -141,6 +144,7 @@ struct ProviderID: RawRepresentable, Hashable, Codable, Identifiable, Sendable, 
         case .ollama: "OllamaLogo"
         case .minimax: "MiniMaxLogo"
         case .gemini: "GeminiLogo"
+        case .deepseek: "DeepSeekLogo"
         }
     }
 
@@ -165,6 +169,7 @@ struct ProviderID: RawRepresentable, Hashable, Codable, Identifiable, Sendable, 
         case .ollama: URL(string: "https://ollama.com/settings")
         case .minimax: URL(string: "https://platform.minimax.io/user-center/payment/coding-plan")
         case .gemini: URL(string: "https://aistudio.google.com/usage")
+        case .deepseek: URL(string: "https://platform.deepseek.com/usage")
         }
     }
 
@@ -189,6 +194,7 @@ struct ProviderID: RawRepresentable, Hashable, Codable, Identifiable, Sendable, 
         case .ollama: String(localized: "Reads Ollama cloud usage with an API key you add in Settings, or OLLAMA_API_KEY.", bundle: .language)
         case .minimax: String(localized: "Reads MiniMax Coding Plan usage with a key you add in Settings.", bundle: .language)
         case .gemini: String(localized: "Counts Gemini tokens from local CLI logs against a monthly budget you set.", bundle: .language)
+        case .deepseek: String(localized: "Reads your DeepSeek balance with an API key you add in Settings, or DEEPSEEK_API_KEY.", bundle: .language)
         }
     }
 }

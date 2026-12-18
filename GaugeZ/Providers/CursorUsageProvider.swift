@@ -26,7 +26,10 @@ actor CursorUsageProvider: UsageProviding {
         session = URLSession(configuration: configuration)
     }
 
-    nonisolated func forgetCredentials() { CursorLocalSession.agentCache.forget() }
+    nonisolated func forgetCredentials() {
+        CursorLocalSession.agentCache.forget()
+        CursorSafeStorage.forget()
+    }
 
     func fetchSnapshot() async throws -> UsageSnapshot {
         try retryPolicy.check()
@@ -36,7 +39,19 @@ actor CursorUsageProvider: UsageProviding {
     }
 
     private func fetchUsage() async throws -> UsageSnapshot {
-        let cursorSession = try CursorLocalSession.load()
+        let primary = try CursorLocalSession.load()
+        do {
+            return try await fetchUsage(with: primary)
+        } catch let error as CursorProviderError where error == .unauthorized || error == .sessionExpired {
+            // The editor's token can be refused or stale while the cursor-agent login beside it
+            // is good; that login is the second chance before asking for a sign-in.
+            guard let agent = try? CursorLocalSession.loadAgentLogin(), agent.accessToken != primary.accessToken
+            else { throw error }
+            return try await fetchUsage(with: agent)
+        }
+    }
+
+    private func fetchUsage(with cursorSession: CursorLocalSession) async throws -> UsageSnapshot {
         if let expiresAt = cursorSession.expiresAt, expiresAt < .now {
             throw CursorProviderError.sessionExpired
         }
@@ -113,18 +128,75 @@ struct CursorLocalSession {
     static let agentCache = ProviderSecretCache()
     static let agentConfigURL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".cursor/cli-config.json")
 
+    /// Newer `cursor-agent` builds keep their session here instead of the Keychain.
+    static let grokAuthURL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".grok/auth.json")
+
+    private static func agentKeychainToken() throws -> String {
+        let data = try agentCache.read(service: "cursor-access-token", account: "cursor-user", provider: "Cursor CLI")
+        guard let token = String(data: data, encoding: .utf8) else { throw CursorProviderError.malformedSession }
+        return token
+    }
+
     static func load() throws -> CursorLocalSession {
-        try load(editorStore: stateDatabaseURL, agentConfig: agentConfigURL) {
-            let data = try agentCache.read(service: "cursor-access-token", account: "cursor-user", provider: "Cursor CLI")
-            guard let token = String(data: data, encoding: .utf8) else { throw CursorProviderError.malformedSession }
-            return token
+        try load(editorStore: stateDatabaseURL, agentConfig: agentConfigURL, grokAuth: grokAuthURL,
+                 sealPassword: CursorSafeStorage.keychainPassword, agentToken: agentKeychainToken)
+    }
+
+    /// The `cursor-agent` login alone, for retrying after the editor's session is refused.
+    static func loadAgentLogin() throws -> CursorLocalSession {
+        try loadAgent(config: agentConfigURL, grokAuth: grokAuthURL, token: agentKeychainToken)
+    }
+
+    /// Editor first, then the `cursor-agent` login. Any editor failure falls through: a sealed
+    /// token GaugeZ may not open, or one in a format the dashboard refuses, must not hide a good
+    /// login next to it. If both fail, a signed-out editor defers to the agent's answer, and
+    /// anything else the editor said (a Keychain refusal, say) is the more useful one.
+    static func load(editorStore: URL, agentConfig: URL, grokAuth: URL? = nil,
+                     sealPassword: () throws -> Data = { throw SecretError.missing("Cursor") },
+                     agentToken: () throws -> String) throws -> CursorLocalSession {
+        do { return try loadEditor(from: editorStore, sealPassword: sealPassword) }
+        catch let editorError {
+            do { return try loadAgent(config: agentConfig, grokAuth: grokAuth, token: agentToken) }
+            catch let agentError {
+                switch editorError {
+                case CursorProviderError.notSignedIn, CursorProviderError.stateUnreadable: throw agentError
+                default: throw editorError
+                }
+            }
         }
     }
 
-    static func load(editorStore: URL, agentConfig: URL, agentToken: () throws -> String) throws -> CursorLocalSession {
-        do { return try loadEditor(from: editorStore) }
-        catch CursorProviderError.notSignedIn { return try loadAgent(token: agentToken(), config: agentConfig) }
-        catch CursorProviderError.stateUnreadable { return try loadAgent(token: agentToken(), config: agentConfig) }
+    /// Keychain first, then Grok's auth file. The file is tried after any Keychain failure, since
+    /// a build that moved to the file can leave an expired item behind.
+    static func loadAgent(config: URL, grokAuth: URL?, now: Date = .now, token: () throws -> String) throws -> CursorLocalSession {
+        do { return try loadAgent(token: token(), config: config, now: now) }
+        catch let first {
+            guard let grokAuth else { throw first }
+            do { return try loadGrokAuth(from: grokAuth, now: now) }
+            catch let second {
+                switch first {
+                case SecretError.missing, CursorProviderError.notSignedIn: throw second
+                default: throw first
+                }
+            }
+        }
+    }
+
+    /// The `cursor::session` entry of `~/.grok/auth.json`: `key` is the same JWT the Keychain item
+    /// holds and `user_id` the id the cookie wants. The refresh token is never read.
+    static func loadGrokAuth(from url: URL, now: Date = .now) throws -> CursorLocalSession {
+        guard let data = try? Data(contentsOf: url),
+              let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let entry = root["cursor::session"] as? [String: Any],
+              let token = (entry["key"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), !token.isEmpty
+        else { throw CursorProviderError.notSignedIn }
+        let claims = try claims(fromJWT: token)
+        let expiry = (claims["exp"] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue) }
+        if let expiry, expiry <= now { throw CursorProviderError.sessionExpired }
+        func nonempty(_ value: Any?) -> String? { (value as? String).flatMap { $0.isEmpty ? nil : $0 } }
+        guard let id = nonempty(entry["user_id"]) ?? nonempty(claims["sub"]) else { throw CursorProviderError.malformedSession }
+        return CursorLocalSession(accessToken: token, userID: id, email: nonempty(entry["email"]),
+                                  membershipType: nil, expiresAt: expiry, appVersion: "CLI")
     }
 
     static func loadAgent(token: String, config: URL, now: Date = .now) throws -> CursorLocalSession {
@@ -146,7 +218,8 @@ struct CursorLocalSession {
                                   membershipType: nil, expiresAt: expiry, appVersion: "CLI")
     }
 
-    static func loadEditor(from stateDatabaseURL: URL) throws -> CursorLocalSession {
+    static func loadEditor(from stateDatabaseURL: URL,
+                           sealPassword: () throws -> Data = { throw SecretError.missing("Cursor") }) throws -> CursorLocalSession {
         guard FileManager.default.fileExists(atPath: stateDatabaseURL.path) else {
             throw CursorProviderError.notSignedIn
         }
@@ -154,9 +227,10 @@ struct CursorLocalSession {
         let store = try CursorStateStore(path: stateDatabaseURL.path)
         defer { store.close() }
 
-        guard let token = store.value(forKey: "cursorAuth/accessToken"), !token.isEmpty else {
+        guard let stored = store.value(forKey: "cursorAuth/accessToken"), !stored.isEmpty else {
             throw CursorProviderError.notSignedIn
         }
+        let token = try CursorSafeStorage.accessToken(from: stored, password: sealPassword)
         let claims = try Self.claims(fromJWT: token)
         guard let subject = claims["sub"] as? String,
               !subject.isEmpty
@@ -341,7 +415,7 @@ enum CursorUsageParser {
     }
 }
 
-enum CursorProviderError: LocalizedError, ProviderHealthDescribing {
+enum CursorProviderError: LocalizedError, ProviderHealthDescribing, Equatable {
     case notInstalled
     case notSignedIn
     case stateUnreadable

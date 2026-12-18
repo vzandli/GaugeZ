@@ -630,7 +630,7 @@ final class UsageStore: ObservableObject {
                      .opencode: OpenCodeUsageProvider(), .copilot: GitHubCopilotProvider(),
                      .kimi: KimiUsageProvider(), .commandcode: CommandCodeUsageProvider(), .devin: DevinUsageProvider(),
                      .kiro: KiroUsageProvider(), .ollama: OllamaUsageProvider(), .minimax: MiniMaxUsageProvider(),
-                     .gemini: GeminiUsageProvider()]
+                     .gemini: GeminiUsageProvider(), .deepseek: DeepSeekUsageProvider()]
         for profile in profiles {
             providers[profile.provider] = ClaudeUsageProvider(profile: profile, selectedSource: {
                 ClaudeSource(rawValue: UserDefaults.standard.string(forKey: Keys.claudeSource) ?? "") ?? .desktop

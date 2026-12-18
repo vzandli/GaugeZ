@@ -11,11 +11,13 @@ struct OwnedAPIKey: Sendable {
 
     static let ollama = OwnedAPIKey(provider: .ollama, environmentKey: "OLLAMA_API_KEY")
     static let minimax = OwnedAPIKey(provider: .minimax, environmentKey: "MINIMAX_API_KEY")
+    static let deepseek = OwnedAPIKey(provider: .deepseek, environmentKey: "DEEPSEEK_API_KEY")
 
     static func key(for provider: ProviderID) -> OwnedAPIKey? {
         switch provider.kind {
         case .ollama: .ollama
         case .minimax: .minimax
+        case .deepseek: .deepseek
         default: nil
         }
     }

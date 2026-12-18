@@ -8,7 +8,7 @@ final class ProviderSecretCache: @unchecked Sendable {
     private var result: Result<Data, Error>?
     private var generation = UUID()
 
-    func read(service: String, account: String, provider: String) throws -> Data {
+    func read(service: String, account: String, provider: String, allowRescue: Bool = true) throws -> Data {
         let current: ClaudeKeychain.Match?
         do { current = try ClaudeKeychain.newest(service: service, account: account) }
         catch { throw SecretError.unavailable(provider) }
@@ -21,7 +21,7 @@ final class ProviderSecretCache: @unchecked Sendable {
         lock.unlock()
         let fresh = Result<Data, Error> {
             guard let current else { throw SecretError.missing(provider) }
-            do { return try ClaudeKeychain.read(current) }
+            do { return try ClaudeKeychain.read(current, allowRescue: allowRescue) }
             catch ClaudeProviderError.keychainUnavailable { throw SecretError.unavailable(provider) }
             catch ClaudeProviderError.keychainDenied { throw SecretError.denied(provider) }
             catch { throw SecretError.missing(provider) }

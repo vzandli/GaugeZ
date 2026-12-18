@@ -76,9 +76,11 @@ enum ClaudeKeychain {
         }
     }
 
-    static func read(_ match: Match, interactive: Bool? = nil) throws -> Data {
+    /// `allowRescue` is false for items an app wrote itself: `security` is not on their access
+    /// list, and asking through it would raise the dialogue from a background refresh.
+    static func read(_ match: Match, interactive: Bool? = nil, allowRescue: Bool = true) throws -> Data {
         let allowed = interactive ?? KeychainAccess.consumeInteractive()
-        let rescue: (service: String, account: String?)? = match.service.isEmpty
+        let rescue: (service: String, account: String?)? = match.service.isEmpty || !allowRescue
             ? nil : (match.service, match.account)
         let (status, data) = KeychainSecret.read(
             query: [

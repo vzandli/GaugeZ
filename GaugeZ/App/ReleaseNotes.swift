@@ -24,6 +24,20 @@ struct ReleaseNote: Equatable {
 enum ReleaseNotes {
     static let all: [ReleaseNote] = [
         ReleaseNote(
+            version: "1.0.18",
+            headline: "Cursor reads again, and DeepSeek joins the rail.",
+            changes: [
+                .init("Cursor, signed in",
+                      "Newer Cursor builds lock their sign-in. GaugeZ now opens it. Press Refresh on Cursor's card and allow Keychain access once."),
+                .init("A DeepSeek ring",
+                      "Paste an API key in Settings → Providers. The ring empties as you spend and refills when you top up."),
+                .init("A steadier Gaugedock",
+                      "Tools show their real names, the timer keeps running through a skill, and longer command descriptions read properly."),
+                .init("Easier to read over white",
+                      "Match the Dock stays dark over a bright window.")
+            ]
+        ),
+        ReleaseNote(
             version: "1.0.17",
             headline: "Talk to Claude from beside the Dock.",
             changes: [
